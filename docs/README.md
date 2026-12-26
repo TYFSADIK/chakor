@@ -7,11 +7,13 @@ rebrand or a UI change.
 | File | Where it is used |
 | --- | --- |
 | `banner.png` | Hero at the very top. Also works as the repo's social preview image (GitHub → Settings → General → Social preview). |
-| `shot-chat.png` | Real screenshot: the chat interface with an inline rendered mermaid diagram and the Agent Workspace panel. |
+| `shot-chat.png` | Real screenshot: a live search answer with source cards and the Agent Workspace panel. |
 | `shot-models.png` | Real screenshot: Settings → Models with detected hardware and live engine status. |
+| `shot-download.png` | Real screenshot: the in-app Hugging Face browser with FITS / TIGHT tags. |
+| `shot-agent.png` | Real screenshot: Agent Mode after making a Word document. |
 | `preview.png` | Generated mockup: deep research with cited sources plus the Agent Workspace panel. |
 | `fit.png` | Generated mockup: the hardware-aware model picker, FITS / TIGHT / TOO BIG. |
-| `download.png` | Generated mockup: the in-app Hugging Face downloader with the background-download tray. |
+| `download.png` | Generated mockup: the in-app Hugging Face downloader with the background-download tray. Not used in the README now. |
 | `og.png` | Social card (1200×630). Copied to `public/og.png` by the build script and referenced from the app's Open Graph metadata. |
 
 `shot-*.png` are real captures of the running app; regenerate them with any

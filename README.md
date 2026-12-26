@@ -36,9 +36,9 @@ Think of it as a lighter, friendlier alternative to Open WebUI, and an open sour
 
 <div align="center">
 
-<img src="docs/shot-chat.png" alt="The Chakor interface: a step-by-step answer with a live rendered mermaid flowchart, the Agent Workspace panel on the right" width="100%" />
+<img src="docs/shot-chat.png" alt="The Chakor interface: a live weather answer with numbered source cards, and the Agent Workspace panel on the right" width="100%" />
 
-<sub>Real screenshot: a step-by-step answer with an inline rendered diagram. The Agent Workspace panel sits on the right.</sub>
+<sub>Real screenshot: a live search answer with its sources, from a 4B model on a 4 GB GPU. The Agent Workspace panel sits on the right.</sub>
 
 </div>
 
@@ -84,7 +84,7 @@ Three things you will not find stitched together anywhere else.
 Most apps let you download a model, load it, and find out it was too big when it crashes. Chakor reads your RAM and GPU first and tags every model **FITS**, **TIGHT**, or **TOO BIG**, then points you at the best one that actually runs. A 4 GB laptop and a 24 GB workstation each get an honest answer, not a crash.
 
 <div align="center">
-<img src="docs/shot-models.png" alt="Settings showing detected hardware, live engine status, and local models tagged by how they fit the machine" width="94%"/>
+<img src="docs/shot-models.png" alt="Settings showing the detected hardware and the live status of llama.cpp, Ollama and LM Studio" width="94%"/>
 </div>
 
 ```mermaid
@@ -102,7 +102,7 @@ flowchart LR
 Search Hugging Face from inside the app, see every quant with its size and a fit tag, and click once. It downloads in the background, straight into your models folder, ready for llama.cpp. Close the tab and it keeps going.
 
 <div align="center">
-<img src="docs/download.png" alt="In-app Hugging Face browser with quants tagged by fit, and a downloads tray showing live progress, speed, and time remaining" width="94%"/>
+<img src="docs/shot-download.png" alt="In-app Hugging Face browser listing every quant of a model, each tagged FITS or TIGHT for this machine" width="94%"/>
 </div>
 
 ```mermaid
@@ -141,6 +141,10 @@ stateDiagram-v2
 ### An agent that builds real things
 
 Turn on Agent Mode and the chat stops being just answers. The agent plans, searches the web, runs Python in a sandbox, and hands you back actual files: slide decks, Word documents, charts, spreadsheets. Everything lands in a per-conversation workspace you can download from, and the Python side runs with CPU, memory, and filesystem limits so the agent cannot wander off your disk.
+
+<div align="center">
+<img src="docs/shot-agent.png" alt="Agent Mode after making a Word document: the answer in the chat, the file ready to download, and the run log on the right" width="94%"/>
+</div>
 
 ```mermaid
 flowchart TD
