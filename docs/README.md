@@ -6,6 +6,7 @@ rebrand or a UI change.
 
 | File | Where it is used |
 | --- | --- |
+| `banner.html` | Source of `banner.png` and `og.png`: the app font and colors around the real chat screenshot. |
 | `banner.png` | Hero at the very top. Also works as the repo's social preview image (GitHub → Settings → General → Social preview). |
 | `shot-chat.png` | Real screenshot: a live search answer with source cards and the Agent Workspace panel. |
 | `shot-models.png` | Real screenshot: Settings → Models with detected hardware and live engine status. |
@@ -25,7 +26,8 @@ browser screenshot tool after a UI change. Everything else is generated:
 node docs/build-assets.mjs
 ```
 
-It renders crisp 2x PNGs with the app's own `sharp`. Edit colors, copy, and layout
+It renders crisp 2x PNGs with the app's own `sharp`, plus headless Chromium for the banner and
+social card (set `CHROMIUM` if yours has another name). Edit colors, copy, and layout
 in `build-assets.mjs` (one file, plain SVG built from small helpers). The raised
 fist and the green come straight from the app's logo.
 

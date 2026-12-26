@@ -289,7 +289,7 @@ body {
 .codeblock pre { overflow-x: auto; padding: 14px 16px; margin: 0; font-size: 12.8px; line-height: 1.65; white-space: pre; color: #e6e7e2; }
 .hljs { background: transparent !important; padding: 0 !important; }
 
-.mermaid-diagram { display: flex; justify-content: center; padding: 16px; background: var(--bg); overflow-x: auto; }
+.mermaid-diagram { font-family: var(--font-sans); letter-spacing: normal; white-space: normal; display: flex; justify-content: center; padding: 16px; background: var(--bg); overflow-x: auto; }
 .mermaid-diagram svg { max-width: 100%; height: auto; }
 .mermaid-loading { font-size: 12px; color: var(--fg-3); font-family: var(--font-mono); }
 

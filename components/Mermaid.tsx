@@ -26,6 +26,7 @@ function loadMermaid(): Promise<Mermaid> {
       mermaid.initialize({
         startOnLoad: false,
         securityLevel: 'strict',
+        fontFamily: pageFont(),
         ...themeConfig(),
       });
       return mermaid;
@@ -101,12 +102,21 @@ function themeConfig(): { theme: 'base'; themeVariables: Record<string, string> 
         noteTextColor: fg,
         activationBorderColor: accent,
         sequenceNumberColor: bg,
-        fontFamily: 'inherit',
+        fontFamily: pageFont(),
       },
     };
   } catch {
     return { theme: 'dark' };
   }
+}
+
+/**
+ * A real font name, never 'inherit'. Mermaid measures labels in a node on
+ * <body>, but the diagram is shown inside a monospace code block, so 'inherit'
+ * sized the boxes for one font and drew the text in a wider one, cutting it off.
+ */
+function pageFont(): string {
+  try { return getComputedStyle(document.body).fontFamily || 'sans-serif'; } catch { return 'sans-serif'; }
 }
 
 let diagramCounter = 0;
@@ -126,6 +136,8 @@ export function MermaidDiagram({ code, onError }: { code: string; onError: () =>
     const timer = setTimeout(() => {
       const id = `chakor-mmd-${++diagramCounter}`;
       loadMermaid()
+        // Measuring before the web font arrives would size boxes for the fallback.
+        .then(async (mermaid) => { await document.fonts?.ready; return mermaid; })
         .then((mermaid) => queuedRender(mermaid, id, sanitizeMermaid(code)))
         .then(({ svg: rendered }) => {
           if (cancelled) return;

@@ -20,6 +20,7 @@ Real-time search, sharper answers, a more reliable agent, and a new look.
   clear message.
 - Create image no longer triggers on questions like "how do I draw a circle in
   CSS?".
+- Diagrams in chat no longer cut off their labels.
 - "Today" follows the server's time zone instead of UTC.
 - Redesigned interface across sign in, chat, settings and admin, with
   self-hosted Geist fonts.

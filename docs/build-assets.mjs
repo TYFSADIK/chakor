@@ -3,7 +3,8 @@
 // sharp. Run: node docs/build-assets.mjs
 import sharp from 'sharp';
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -59,47 +60,16 @@ async function render(name, svg, scale = 2) {
 }
 
 // ==========================================================================
-// 1) HERO BANNER
+// 1) HERO BANNER and SOCIAL CARD: docs/banner.html, shot with headless Chromium
+//    so they use the app's own font, colors and a real screenshot.
 // ==========================================================================
-function banner() {
-  const W = 1320, H = 450;
-  // right-side app window mock
-  const win = `<g transform="translate(815,70)" filter="url(#sh)">
-    <rect width="430" height="310" rx="16" fill="${C.card}" stroke="${C.line}"/>
-    <rect width="430" height="310" rx="16" fill="none" stroke="${C.green}" stroke-opacity="0.18"/>
-    <circle cx="22" cy="24" r="5" fill="#f87171"/><circle cx="40" cy="24" r="5" fill="#fbbf24"/><circle cx="58" cy="24" r="5" fill="#34d36b"/>
-    <g transform="translate(300,13)"><rect width="116" height="24" rx="12" fill="${C.card2}" stroke="${C.line2}"/><circle cx="15" cy="12" r="4" fill="${C.green}"/><text x="26" y="16.5" font-family="${MONO}" font-size="12" fill="${C.fg2}">Qwen3-4B</text></g>
-    <line x1="0" y1="52" x2="430" y2="52" stroke="${C.line}"/>
-    <!-- assistant bubble -->
-    <g transform="translate(22,72)">${FIST(0, 0, 0.5)}
-      <rect x="34" y="2" width="300" height="9" rx="4.5" fill="#2a2a30"/><rect x="34" y="19" width="340" height="9" rx="4.5" fill="#222228"/><rect x="34" y="36" width="250" height="9" rx="4.5" fill="#222228"/>
-      <g transform="translate(34,54)">${fitBadge(0, 0, 'FITS')}</g>
-    </g>
-    <!-- user bubble -->
-    <g transform="translate(150,168)"><rect width="258" height="58" rx="14" fill="url(#green)"/>
-      <rect x="20" y="18" width="210" height="8" rx="4" fill="#dffbe8"/><rect x="20" y="34" width="150" height="8" rx="4" fill="#bff0cf"/></g>
-    <!-- input -->
-    <g transform="translate(22,258)"><rect width="386" height="34" rx="17" fill="${C.bg2}" stroke="${C.line2}"/><rect x="16" y="15" width="200" height="6" rx="3" fill="#2a2a30"/>
-      <circle cx="368" cy="17" r="13" fill="url(#green)"/><path d="M362 17h10m-4-4 4 4-4 4" stroke="#06140b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
-  </g>`;
-
-  const left = `<g transform="translate(82,70)">
-    ${FIST(0, 0, 1.0)}
-    <text x="58" y="22" font-family="${MONO}" font-size="14" fill="${C.greenTx}" letter-spacing="3">PRIVATE AI WORKSPACE</text>
-    <text x="-4" y="118" font-family="${SANS}" font-size="92" font-weight="bold" fill="${C.fg}" letter-spacing="-3">Chakor</text>
-    <text x="0" y="172" font-family="${SANS}" font-size="30" font-weight="bold" fill="${C.fg}">Your AI. Your hardware. <tspan fill="${C.greenHi}">Nobody else&#39;s business.</tspan></text>
-    <text x="0" y="208" font-family="${SANS}" font-size="18" fill="${C.fg2}">Run any model on your own machine. No cloud, no tracking, no big tech.</text>
-    ${chip(0, 236, 'Local-first')}
-    ${chip(135, 236, 'Hardware-aware', { dot: C.green })}
-    ${chip(310, 236, 'llama.cpp · Ollama · LM Studio', { dot: null, fg: C.fg3, bg: C.card, bd: C.line })}
-    ${chip(0, 276, 'Zero telemetry', { dot: null, fg: C.fg3, bg: C.card, bd: C.line })}
-    ${chip(165, 276, 'Your data stays home', { dot: null, fg: C.fg3, bg: C.card, bd: C.line })}
-  </g>`;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${DEFS}
-    <rect width="${W}" height="${H}" fill="url(#bg)"/><rect width="${W}" height="${H}" fill="url(#glow)"/>
-    <rect x="0" y="${H - 3}" width="${W}" height="3" fill="${C.green}" opacity="0.6"/>
-    ${win}${left}</svg>`;
+function shoot(name, w, h) {
+  const url = `${pathToFileURL(path.join(DIR, 'banner.html'))}#${name}`;
+  execFileSync(process.env.CHROMIUM || 'chromium', [
+    '--headless', '--no-sandbox', '--hide-scrollbars', '--allow-file-access-from-files', '--force-device-scale-factor=2',
+    '--virtual-time-budget=3000', `--window-size=${w},${h}`, `--screenshot=${path.join(DIR, `${name}.png`)}`, url,
+  ], { stdio: 'ignore' });
+  console.log('rendered', name + '.png');
 }
 
 // ---- app-window helpers --------------------------------------------------
@@ -333,53 +303,11 @@ function download() {
   </svg>`;
 }
 
-// ==========================================================================
-// 5) OG SOCIAL CARD  (1200x630, also copied to public/ for the app metadata)
-// ==========================================================================
-function og() {
-  const W = 1200, H = 630;
-  const win = `<g transform="translate(742,120) scale(1.02)" filter="url(#sh)">
-    <rect width="430" height="310" rx="16" fill="${C.card}" stroke="${C.line}"/>
-    <rect width="430" height="310" rx="16" fill="none" stroke="${C.green}" stroke-opacity="0.18"/>
-    <circle cx="22" cy="24" r="5" fill="#f87171"/><circle cx="40" cy="24" r="5" fill="#fbbf24"/><circle cx="58" cy="24" r="5" fill="#34d36b"/>
-    <g transform="translate(300,13)"><rect width="116" height="24" rx="12" fill="${C.card2}" stroke="${C.line2}"/><circle cx="15" cy="12" r="4" fill="${C.green}"/><text x="26" y="16.5" font-family="${MONO}" font-size="12" fill="${C.fg2}">Qwen3-4B</text></g>
-    <line x1="0" y1="52" x2="430" y2="52" stroke="${C.line}"/>
-    <g transform="translate(22,72)">${FIST(0, 0, 0.5)}
-      <rect x="34" y="2" width="300" height="9" rx="4.5" fill="#2a2a30"/><rect x="34" y="19" width="340" height="9" rx="4.5" fill="#222228"/><rect x="34" y="36" width="250" height="9" rx="4.5" fill="#222228"/>
-      <g transform="translate(34,54)">${fitBadge(0, 0, 'FITS')}</g>
-    </g>
-    <g transform="translate(150,168)"><rect width="258" height="58" rx="14" fill="url(#green)"/>
-      <rect x="20" y="18" width="210" height="8" rx="4" fill="#dffbe8"/><rect x="20" y="34" width="150" height="8" rx="4" fill="#bff0cf"/></g>
-    <g transform="translate(22,258)"><rect width="386" height="34" rx="17" fill="${C.bg2}" stroke="${C.line2}"/><rect x="16" y="15" width="200" height="6" rx="3" fill="#2a2a30"/>
-      <circle cx="368" cy="17" r="13" fill="url(#green)"/><path d="M362 17h10m-4-4 4 4-4 4" stroke="#06140b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
-  </g>`;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${DEFS}
-    <rect width="${W}" height="${H}" fill="url(#bg)"/><rect width="${W}" height="${H}" fill="url(#glow)"/>
-    <rect x="0" y="${H - 4}" width="${W}" height="4" fill="${C.green}" opacity="0.6"/>
-    ${win}
-    <g transform="translate(64,84)">
-      ${FIST(0, 0, 0.9)}
-      <text x="52" y="18" font-family="${MONO}" font-size="14" fill="${C.greenTx}" letter-spacing="3">SELF-HOSTED AI WORKSPACE</text>
-      <text x="-4" y="148" font-family="${SANS}" font-size="104" font-weight="bold" fill="${C.fg}" letter-spacing="-3">Chakor</text>
-      <text x="0" y="212" font-family="${SANS}" font-size="29" font-weight="bold" fill="${C.fg}">Your AI. Your hardware. <tspan fill="${C.greenHi}">Nobody else&#39;s business.</tspan></text>
-      <text x="0" y="256" font-family="${SANS}" font-size="19" fill="${C.fg2}">Local models, deep research, and a sandboxed agent workspace.</text>
-      ${chip(0, 292, 'llama.cpp · Ollama · LM Studio')}
-      ${chip(0, 334, 'Deep research', { dot: C.green })}
-      ${chip(160, 334, 'Agent workspace', { dot: C.green })}
-      ${chip(0, 376, 'No cloud', { dot: null, fg: C.fg3, bg: C.card, bd: C.line })}
-      ${chip(112, 376, 'No tracking', { dot: null, fg: C.fg3, bg: C.card, bd: C.line })}
-      ${chip(244, 376, 'No big tech', { dot: null, fg: C.fg3, bg: C.card, bd: C.line })}
-    </g>
-    <text x="64" y="${H - 32}" font-family="${MONO}" font-size="15" fill="${C.fg3}">github.com/TYFSADIK/chakor</text>
-  </svg>`;
-}
-
-await render('banner', banner());
+shoot('banner', 1320, 450);
 await render('preview', preview());
 await render('fit', fit());
 await render('download', download());
-await render('og', og());
+shoot('og', 1200, 630);
 
 // The OG card doubles as the app's social image (referenced from app/layout.tsx).
 fs.copyFileSync(path.join(DIR, 'og.png'), path.join(DIR, '..', 'public', 'og.png'));
