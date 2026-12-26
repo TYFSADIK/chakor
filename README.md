@@ -57,6 +57,24 @@ Self hosting flips that. You run the model. You hold the data. No account to har
 
 Chakor runs on your machine, talks to nobody you did not ask it to, and still tries to be genuinely nice to use. That is the whole pitch.
 
+Here is the whole idea in one picture. Solid lines stay on your machine. Dotted lines only happen when you ask for them.
+
+```mermaid
+flowchart LR
+  you([You, on any device]) --> chakor
+  subgraph home[Your machine]
+    chakor[Chakor]
+    db[(SQLite)]
+    local[Local models]
+    files[Files and images]
+    chakor --> db
+    chakor --> local
+    chakor --> files
+  end
+  chakor -.->|if you search| web[Web and live data]
+  chakor -.->|if you add a key| cloud[Cloud models]
+```
+
 ## Built different
 
 Three things you will not find stitched together anywhere else.
@@ -69,6 +87,16 @@ Most apps let you download a model, load it, and find out it was too big when it
 <img src="docs/shot-models.png" alt="Settings showing detected hardware, live engine status, and local models tagged by how they fit the machine" width="94%"/>
 </div>
 
+```mermaid
+flowchart LR
+  scan[Read RAM and GPU] --> est[Estimate memory:<br/>weights, context, overhead]
+  est --> q{Compared with<br/>your hardware}
+  q -->|room to spare| fits[FITS]
+  q -->|close to the limit| tight[TIGHT]
+  q -->|over the limit| big[TOO BIG]
+  fits --> rec[Largest one that fits<br/>is RECOMMENDED]
+```
+
 ### Get models without touching a terminal
 
 Search Hugging Face from inside the app, see every quant with its size and a fit tag, and click once. It downloads in the background, straight into your models folder, ready for llama.cpp. Close the tab and it keeps going.
@@ -77,21 +105,127 @@ Search Hugging Face from inside the app, see every quant with its size and a fit
 <img src="docs/download.png" alt="In-app Hugging Face browser with quants tagged by fit, and a downloads tray showing live progress, speed, and time remaining" width="94%"/>
 </div>
 
+```mermaid
+sequenceDiagram
+  actor You
+  participant C as Chakor server
+  participant H as Hugging Face
+  participant F as Models folder
+  You->>C: Search and pick a quant
+  C->>H: Start download
+  C-->>You: Progress, speed, time left
+  Note over You,C: Close the tab, it keeps going
+  H-->>C: GGUF file
+  C->>F: Save
+  F-->>You: Ready in the model picker
+```
+
 ### Switch engines without the crashes
 
 Flip between llama.cpp, Ollama, and LM Studio in one tap. Chakor unloads the previous model first, so two models never fight for the same VRAM. On a roomy GPU, turn that off and keep several loaded for instant switching.
+
+If a model runs out of GPU memory while loading, Chakor retries with fewer layers on the GPU instead of crash looping:
+
+```mermaid
+stateDiagram-v2
+  [*] --> Starting
+  Starting --> Ready: loaded
+  Starting --> FewerLayers: out of GPU memory
+  FewerLayers --> Starting: halve GPU layers and retry
+  FewerLayers --> Failed: no steps left
+  Ready --> Unloaded: switch model or engine
+  Unloaded --> Starting: load the next one
+  Failed --> [*]: shows the real reason
+```
 
 ### An agent that builds real things
 
 Turn on Agent Mode and the chat stops being just answers. The agent plans, searches the web, runs Python in a sandbox, and hands you back actual files: slide decks, Word documents, charts, spreadsheets. Everything lands in a per-conversation workspace you can download from, and the Python side runs with CPU, memory, and filesystem limits so the agent cannot wander off your disk.
 
+```mermaid
+flowchart TD
+  ask[Your request] --> think[Model picks the next step]
+  think --> tool{Tool call?}
+  tool -->|search, files, Python,<br/>Word, slides, charts| run[Run it in the workspace]
+  run --> ok{Worked?}
+  ok -->|no| fix[Send the error back] --> think
+  ok -->|yes| check{Everything asked<br/>for is done?}
+  check -->|not yet| think
+  check -->|yes| answer[Final answer and files]
+  tool -->|no| answer
+```
+
 ### Research that reads the pages, not just the snippets
 
 Deep Research is a pipeline, not a single search. It plans four angles, searches them in parallel, reads the top pages in full, and writes a cited briefing from what it actually read. The whole pipeline streams into the chat as it runs, so you can watch it think.
 
+```mermaid
+flowchart LR
+  q[Question] --> plan[Plan 4 extra<br/>search angles]
+  plan --> par[Search them all<br/>in parallel]
+  q --> live[Check live data]
+  par --> rank[Merge, rank,<br/>up to 24 sources]
+  live --> rank
+  rank --> read[Read the top<br/>6 pages]
+  read --> pick[Keep the passages<br/>that matter]
+  pick --> brief[Cited briefing]
+```
+
+### Search that knows what day it is
+
+Turn on search and Chakor checks live data, news, and the web at the same time. Questions with one exact answer, like the weather or an exchange rate, come from a live feed instead of an old page.
+
+```mermaid
+flowchart TD
+  q[Your question] --> rw[Rewrite follow-ups<br/>into a full question]
+  rw --> live[Live data:<br/>weather, time, currency, crypto,<br/>software versions, Bank of Canada]
+  rw --> news[Fresh headlines,<br/>for news questions]
+  rw --> web[Web search]
+  live --> got{Live answer<br/>found?}
+  got -->|yes| fast[Use it directly]
+  got -->|no| read[Read up to 4 pages and<br/>keep matching passages]
+  news --> read
+  web --> read
+  fast --> out[Short answer with sources]
+  read --> out
+```
+
+Web search falls through this list until something useful comes back, so one blocked engine does not leave you empty-handed:
+
+```mermaid
+flowchart LR
+  a[SearXNG] -->|nothing| b[Brave API<br/>if you set a key]
+  b -->|nothing| c[SearXNG with<br/>backup engines]
+  c -->|nothing| d[DuckDuckGo]
+  d -->|nothing| e[Wikipedia]
+```
+
 ### Image generation on your own GPU
 
 Chakor runs stable-diffusion.cpp's `sd-server` for you (no separate service to start): the composer grows a Create image pill, you type a prompt (or just say "draw a fox"), and the picture appears in the chat, saved into the conversation's workspace and downloadable from there. While it renders you watch it happen: the chat shows a live in-progress preview frame that sharpens with every sampling step, a step progress bar, and a live elapsed/estimated-remaining timer (`SDCPP_PREVIEW=none` turns the preview off). The default model is an Iris-architecture GGUF (Sakura-Iris-3B) with a Qwen3-VL text encoder — ComfyUI can't run this architecture, which is why Chakor talks to `sd-server` directly. Admins pick who gets access, choose between installed GGUF models and text encoders, upload new ones straight from the browser (all models — chat, image, encoder — share one folder), pick a quality preset (fast 512², balanced 768², quality 1024²), and regular users get a sane daily limit (admins run the hardware, so they're never capped). On small cards the engine runs in *swap* mode — the chat model pauses while an image renders (honestly: minutes, not seconds — a full-quality render is ~30 min on a 4 GB card, and you can close the tab while it works), then comes back; with 12+ GB VRAM both stay resident in *parallel* mode.
+
+```mermaid
+sequenceDiagram
+  actor You
+  participant C as Chakor
+  participant L as Chat model
+  participant I as Image engine
+  You->>C: draw a fox
+  C->>C: Check access and daily limit
+  opt Swap mode, small GPU
+    C->>L: Pause and free the GPU
+  end
+  C->>I: Start and render
+  loop Every step
+    I-->>You: Preview, progress, time left
+  end
+  I-->>C: Finished image
+  C-->>You: Shown in chat and saved
+  opt Swap mode, small GPU
+    C->>I: Stop
+    C->>L: Bring back
+  end
+```
 
 ![An image Chakor generated: misty mountain lake at sunrise](docs/image-gen.png)
 
@@ -260,6 +394,18 @@ npm run build
 npm start
 ```
 
+### Which option is for you?
+
+```mermaid
+flowchart TD
+  a{Do you have Docker?} -->|yes| d[Option 1: Docker]
+  a -->|no| b{Node 20 or newer<br/>already installed?}
+  b -->|no| i[Option 2: one command installer]
+  b -->|yes| c{Going to edit<br/>the code?}
+  c -->|no| s[Option 3: setup.sh]
+  c -->|yes| m[Option 4: manual]
+```
+
 ## Get a model
 
 Chakor needs something to talk to. Easiest options, in order:
@@ -339,6 +485,33 @@ Everything lives in `.env.local`. The ones you will actually touch:
 - The fetch tools (web search, URL reads, Deep Research) refuse private, loopback, and link-local addresses, and re-validate every redirect hop against a DNS-resolved blocklist, so web content cannot reach your LAN or cloud metadata endpoints.
 - The Agent Workspace sandbox runs Python with CPU and memory limits, an isolated working directory, and every file path is re-checked against the workspace root — escapes are rejected.
 
+Every request goes through the same gate:
+
+```mermaid
+flowchart TD
+  r[Request] --> t{What is it for?}
+  t -->|login, register, share links,<br/>health check| pub[Public, login and<br/>registration are rate limited]
+  t -->|/v1 API| key{Valid API token?}
+  t -->|everything else| ses{Signed in?}
+  key -->|no| no[Refused]
+  key -->|yes| ok[Allowed]
+  ses -->|no| login[Sent to login]
+  ses -->|yes| ok
+```
+
+And every page Chakor fetches for you is checked first, so the web cannot reach into your network:
+
+```mermaid
+flowchart LR
+  u[URL] --> dns[Look up its address]
+  dns --> p{Private or<br/>local address?}
+  p -->|yes| block[Blocked]
+  p -->|no| get[Fetch]
+  get --> red{Redirect?}
+  red -->|yes| dns
+  red -->|no| text[Readable text]
+```
+
 ### Make it yours
 
 Set these and rebuild, and the name shows up everywhere from the sidebar to the browser tab to the assistant's own answers:
@@ -370,6 +543,79 @@ Swap the logo by replacing `public/logo.svg` and the icons in `public/`. Want di
 - Before a pull request, run `npm run build` so it type checks. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How it works
+
+```mermaid
+flowchart TD
+  ui[Browser: chat, agent, notes, settings, admin] --> app[Next.js app]
+  api[Your scripts, via the /v1 API] --> app
+  app --> dispatch[Dispatch:<br/>trim context, pick provider]
+  app --> agent[Agent and tools]
+  app --> search[Search and research]
+  app --> rag[Document retrieval]
+  app --> img[Image engine]
+  app --> db[(SQLite)]
+  rag --> db
+  dispatch --> loc[llama.cpp, Ollama, LM Studio]
+  dispatch --> cl[OpenAI, Anthropic, Google, OpenRouter]
+  agent --> box[Python sandbox]
+  img --> sd[stable-diffusion.cpp]
+```
+
+### What happens when you send a message
+
+```mermaid
+sequenceDiagram
+  actor You
+  participant UI as Browser
+  participant S as Chakor server
+  participant D as SQLite
+  participant M as Model
+  You->>UI: Type and send
+  UI->>S: POST /api/chat
+  S->>D: Load the conversation
+  opt Documents, search or research on
+    S->>S: Gather context and sources
+  end
+  S->>M: Prompt trimmed to fit
+  loop Streaming
+    M-->>S: Text
+    S-->>UI: Text, sources, speed
+  end
+  S->>D: Save the reply
+```
+
+### How your documents are used
+
+```mermaid
+flowchart LR
+  up[Upload a file] --> tx[Extract the text] --> ch[Split into chunks] --> db[(SQLite)]
+  q[Your question] --> find[Keyword ranking, BM25]
+  db --> find
+  find --> top[Best matching chunks] --> ans[Answer from your files]
+```
+
+### What is stored
+
+It is one SQLite file, and deleting a user removes all of their rows with it.
+
+```mermaid
+erDiagram
+  direction LR
+  USERS ||--o{ CONVERSATIONS : has
+  USERS ||--o{ DOCUMENTS : uploads
+  USERS ||--o{ FOLDERS : has
+  USERS ||--o{ NOTES : writes
+  USERS ||--o{ MEMORIES : keeps
+  USERS ||--o{ PROMPTS : saves
+  USERS ||--o{ API_KEYS : creates
+  USERS ||--o{ COMPARE_VOTES : casts
+  USERS ||--o{ IMAGE_GENERATIONS : makes
+  FOLDERS |o--o{ CONVERSATIONS : groups
+  CONVERSATIONS ||--o{ MESSAGES : contains
+  DOCUMENTS ||--o{ CHUNKS : "split into"
+```
+
+### Where it lives in the code
 
 ```
 Browser  (app/, components/)
