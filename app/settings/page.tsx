@@ -25,8 +25,8 @@ type HfFile = { path: string; size: number; label: string; quant: string | null;
 type SystemStatus = { hardware: Hardware; hardwareSummary: string; engines: Engine[]; localModels?: (LocalModel & { fit: ModelFit; maxCtx: number })[]; recommended?: string | null };
 type DownloadJob = { id: string; repo: string; file: string; name: string; status: 'downloading' | 'done' | 'error' | 'cancelled'; total: number; downloaded: number; pct: number; speedBps: number; etaSec: number | null; error: string | null };
 
-const TYPE_FONT = "'Special Elite', 'JetBrains Mono', monospace";
-const MONO_FONT = "'JetBrains Mono', monospace";
+const TYPE_FONT = 'var(--font-mono)';
+const MONO_FONT = 'var(--font-mono)';
 
 const FIT_STYLE: Record<FitLevel, { label: string; bg: string; bd: string; fg: string }> = {
   fits:    { label: 'FITS',    bg: 'var(--g-dim)',  bd: 'var(--g-bd)',   fg: 'var(--g-text)' },
@@ -108,7 +108,7 @@ export default function SettingsPage() {
   const [fontSize, setFontSize] = useState<'small' | 'medium' | 'large'>('medium');
   const [density, setDensity] = useState<'compact' | 'comfortable'>('comfortable');
 
-  // Appearance: morning (light) vs. midnight (dark) edition + press accent
+  // Appearance: dark (default) vs. light mode + signal accent
   const [mode, setMode] = useState<'light' | 'dark'>('light');
   const [accent, setAccent] = useState<string>(DEFAULT_ACCENT);
 
@@ -196,7 +196,7 @@ export default function SettingsPage() {
 
   useEffect(() => { localStorage.setItem('chakor-density', density); }, [density]);
 
-  // Reflect the edition already applied before paint (app/layout.tsx reads
+  // Reflect the mode already applied before paint (app/layout.tsx reads
   // 'chakor-mode') and the stored accent, so the controls show the truth.
   useEffect(() => {
     setMode(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
@@ -223,7 +223,7 @@ export default function SettingsPage() {
     toastTimer.current = setTimeout(() => setToast(null), 3500);
   }
 
-  // Morning / Midnight edition: flip the dark class on <html> and remember it.
+  // Dark / light mode: flip the dark class on <html> and remember it.
   function setEdition(next: 'light' | 'dark') {
     setMode(next);
     document.documentElement.classList.toggle('dark', next === 'dark');
@@ -514,7 +514,7 @@ export default function SettingsPage() {
         position: 'sticky', top: 0, zIndex: 10,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '0 24px', height: 56,
-        borderBottom: '3px double var(--fg)',
+        borderBottom: '1px solid var(--bd-2)',
         background: 'var(--bg)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -557,10 +557,10 @@ export default function SettingsPage() {
         </div>
 
         {/* Tab bar */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', marginBottom: 28, background: 'var(--bg-1)', border: '1px solid var(--bd-2)' }}>
+        <div style={{ display: 'flex', overflowX: 'auto', marginBottom: 28, background: 'var(--bg-1)', border: '1px solid var(--bd-2)' }}>
           {TABS.map((t, i) => (
             <button key={t.id} onClick={() => setTab(t.id)} style={{
-              flex: 1, padding: '9px 6px',
+              flex: '1 0 auto', padding: '9px 10px',
               fontSize: 11.5, letterSpacing: '0.1em', textTransform: 'uppercase',
               border: 'none', borderLeft: i === 0 ? 'none' : '1px solid var(--bd)',
               cursor: 'pointer', fontFamily: TYPE_FONT,
@@ -723,7 +723,7 @@ export default function SettingsPage() {
             )}
 
             <SectionLabel>Example</SectionLabel>
-            <pre className="codeblock" style={{ fontSize: 12, color: '#e9dfc8', padding: '14px 16px', overflowX: 'auto', fontFamily: MONO_FONT, lineHeight: 1.6, margin: 0 }}>
+            <pre className="codeblock" style={{ fontSize: 12, color: '#e6e7e2', padding: '14px 16px', overflowX: 'auto', fontFamily: MONO_FONT, lineHeight: 1.6, margin: 0 }}>
 {`curl ${baseUrl}/chat/completions \\
   -H "Authorization: Bearer YOUR_KEY" \\
   -H "Content-Type: application/json" \\
@@ -1036,9 +1036,9 @@ export default function SettingsPage() {
         {tab === 'appearance' && (
           <div className="anim-fade-in">
             <div style={{ marginBottom: 28 }}>
-              <SectionLabel>Edition</SectionLabel>
+              <SectionLabel>Mode</SectionLabel>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
-                {([['light', 'Morning edition', 'Aged paper, charcoal ink'], ['dark', 'Midnight edition', 'The same sheet read under a desk lamp']] as const).map(([val, name, desc]) => (
+                {([['dark', 'Dark', 'Near black panels, the default'], ['light', 'Light', 'Warm white, same grid and rules']] as const).map(([val, name, desc]) => (
                   <button key={val} onClick={() => setEdition(val)} style={{
                     padding: 14, cursor: 'pointer', textAlign: 'left', transition: 'all .15s',
                     border: `1px solid ${mode === val ? 'var(--g-bd)' : 'var(--bd)'}`,
@@ -1052,8 +1052,8 @@ export default function SettingsPage() {
             </div>
 
             <div style={{ marginBottom: 28 }}>
-              <SectionLabel>Press accent</SectionLabel>
-              <p style={{ fontSize: 12.5, color: 'var(--fg-3)', margin: '0 0 12px', lineHeight: 1.5 }}>The second colour of the edition. It recolors the whole app live and is saved on this device.</p>
+              <SectionLabel>Signal colour</SectionLabel>
+              <p style={{ fontSize: 12.5, color: 'var(--fg-3)', margin: '0 0 12px', lineHeight: 1.5 }}>Used for active states, links and focus. It recolors the whole app live and is saved on this device.</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 12 }}>
                 {ACCENTS.map(a => (
                   <button key={a.hex} onClick={() => pickAccent(a.hex)} title={a.name} style={{

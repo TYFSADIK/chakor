@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+Real-time search, sharper answers, a more reliable agent, and a new look.
+
+- Search answers weather, local time, currency, crypto, software version and
+  Bank of Canada rate questions from live public feeds instead of old pages.
+- News questions pull current, dated headlines from Bing News and Google News.
+- Page reading finds the passages that match the question, rather than only the
+  top of the page. Official sites rank higher, shops and social feeds lower.
+- Follow-up questions are rewritten so search understands them.
+- More search fallbacks for when the usual engines block your server.
+- Replies work through maths and logic first, loop less, and never contain em
+  dashes. Code blocks are left alone.
+- Agent Mode no longer treats finished work as failed and redoes it. It saves
+  its chats, remembers earlier turns, and can read Word files.
+- Documents accept docx, csv, json, html and log files, and other languages.
+- Read aloud no longer cuts off long replies, and microphone problems get a
+  clear message.
+- Create image no longer triggers on questions like "how do I draw a circle in
+  CSS?".
+- "Today" follows the server's time zone instead of UTC.
+- Redesigned interface across sign in, chat, settings and admin, with
+  self-hosted Geist fonts.
+
+### Image generation
+
 Image generation on your own GPU, powered by stable-diffusion.cpp.
 
 - New Create image pill in the composer (or just write "draw a …" — natural

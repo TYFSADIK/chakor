@@ -67,17 +67,17 @@ export default function Memory({ initialMemories }: { initialMemories: Mem[] }) 
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--fg)' }}>
-      <header style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 18px', height: 54, borderBottom: '3px double var(--fg)', position: 'sticky', top: 0, background: 'var(--bg)', zIndex: 10 }}>
+      <header style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 18px', height: 54, borderBottom: '1px solid var(--bd-2)', position: 'sticky', top: 0, background: 'var(--bg)', zIndex: 10 }}>
         <Link href="/" className="byline" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' }}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="15 18 9 12 15 6" /></svg>
           Chat
         </Link>
-        <span className="kicker" style={{ fontSize: 13 }}>Memory Ledger</span>
+        <span className="kicker" style={{ fontSize: 13 }}>Memory</span>
         <span className="byline" style={{ marginLeft: 'auto', textTransform: 'none' }}>what {APP.name} remembers about you</span>
       </header>
 
       <div style={{ maxWidth: 720, margin: '0 auto', padding: '24px 18px 60px' }}>
-        <div style={{ background: 'var(--bg-1)', border: '1px solid var(--bd-2)', borderTop: '3px double var(--fg)', borderRadius: 0, padding: '12px 14px', marginBottom: 22, boxShadow: 'var(--sh)' }}>
+        <div style={{ background: 'var(--bg-1)', border: '1px solid var(--bd-2)', borderTop: '1px solid var(--bd-2)', borderRadius: 0, padding: '12px 14px', marginBottom: 22, boxShadow: 'var(--sh)' }}>
           <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Teach it something durable: your name, your stack, how you like answers…" rows={2}
             onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); add(); } }}
             style={{ width: '100%', background: 'transparent', border: 'none', outline: 'none', resize: 'vertical', color: 'var(--fg)', fontSize: 14, lineHeight: 1.55, minHeight: 42 }} />
@@ -92,7 +92,7 @@ export default function Memory({ initialMemories }: { initialMemories: Mem[] }) 
           These get quietly added to every chat so the assistant stays consistent. It can also save its own with the <strong>save_memory</strong> tool.
         </p>
 
-        <p className="kicker" style={{ marginBottom: 8 }}>On Record</p>
+        <p className="kicker" style={{ marginBottom: 8 }}>Saved</p>
         <hr className="rule-fat" style={{ marginBottom: 4 }} />
 
         {mems.length === 0

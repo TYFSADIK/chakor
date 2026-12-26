@@ -262,7 +262,7 @@ export async function submitImgGen(body: ImgGenRequest, signal?: AbortSignal): P
     });
   } catch (e) {
     if (signal?.aborted) throw new ImageGenError('cancelled');
-    throw new ImageGenError('Could not reach the image engine — is sd-server running?');
+    throw new ImageGenError('Could not reach the image engine. Is sd-server running?');
   }
   if (!res.ok) {
     const text = await res.text().catch(() => '');
@@ -332,7 +332,7 @@ export async function pollJob(
     for (;;) {
       if (signal?.aborted) throw new ImageGenError('cancelled');
       if (Date.now() > hardDeadline) throw new ImageGenError(`The image engine took too long (${HARD_TIMEOUT_MIN} minutes). Try a smaller size or fewer steps.`);
-      if (sawProgress && Date.now() - lastAdvanceAt > STALL_TIMEOUT_MS) throw new ImageGenError('The image engine stopped making progress. It may be stuck — try again.');
+      if (sawProgress && Date.now() - lastAdvanceAt > STALL_TIMEOUT_MS) throw new ImageGenError('The image engine stopped making progress. It may be stuck; try again.');
 
       let job: SdJob | undefined;
       try {

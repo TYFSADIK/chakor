@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { ACCENTS, DEFAULT_ACCENT, applyAccent, saveAccent, loadAccent } from '@/lib/theme';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 
-const TYPE_FONT = "'Special Elite', 'JetBrains Mono', monospace";
+const TYPE_FONT = 'var(--font-mono)';
 
 export default function ThemeEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [accent, setAccent] = useState(DEFAULT_ACCENT);
@@ -19,9 +19,9 @@ export default function ThemeEditor({ open, onClose }: { open: boolean; onClose:
     <div style={{ position: 'fixed', inset: 0, zIndex: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.55)' }} onClick={onClose} />
       <div ref={trapRef} role="dialog" aria-modal="true" aria-label="Appearance" className="modal" style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 430, background: 'var(--bg-1)', border: '1px solid var(--bd-3)', boxShadow: 'var(--sh-lg)', overflow: 'hidden' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '3px double var(--fg)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid var(--bd-2)' }}>
           <div>
-            <p className="kicker" style={{ margin: '0 0 4px' }}>Press room</p>
+            <p className="kicker" style={{ margin: '0 0 4px' }}>This device</p>
             <span className="headline" style={{ fontSize: 17 }}>Appearance</span>
           </div>
           <button onClick={onClose} aria-label="Close appearance editor" className="btn-ghost-sm" style={{ padding: '4px 6px', color: 'var(--fg-3)' }}>
@@ -44,7 +44,7 @@ export default function ThemeEditor({ open, onClose }: { open: boolean; onClose:
               <input type="color" value={accent} onChange={(e) => pick(e.target.value)} style={{ width: 34, height: 28, border: '1px solid var(--bd-2)', background: 'transparent', cursor: 'pointer', padding: 0 }} />
               Custom
             </label>
-            <span style={{ fontSize: 12, color: 'var(--fg-4)', fontFamily: 'JetBrains Mono,monospace' }}>{accent}</span>
+            <span style={{ fontSize: 12, color: 'var(--fg-4)', fontFamily: 'var(--font-mono)' }}>{accent}</span>
             <button onClick={reset} className="btn-ghost-sm" style={{ marginLeft: 'auto', fontSize: 12.5, padding: '6px 10px', color: 'var(--fg-3)' }}>Reset</button>
           </div>
         </div>

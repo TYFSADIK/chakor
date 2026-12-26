@@ -15,9 +15,9 @@ const rel = (ts: number) => { const d=Math.floor(Date.now()/1000)-ts; if(d<60)re
 const fmtBytes = (b: number) => { if(b<1024)return`${b} B`; if(b<1024*1024)return`${(b/1024).toFixed(1)} KB`; return`${(b/1024/1024).toFixed(2)} MB`; };
 const isOnline = (t: number|null) => t!=null && Date.now()/1000-t < 300;
 
-/* Translucent tint of an edition ink, valid in both morning and midnight editions. */
+/* Translucent tint of a theme ink, valid in both light and dark mode. */
 const cm = (v: string, p: number) => `color-mix(in srgb, ${v} ${p}%, transparent)`;
-const TYPE = "'Special Elite','JetBrains Mono',monospace";
+const TYPE = 'var(--font-mono)';
 
 function Ico(p: {children: React.ReactNode; onClick?: ()=>void; title?: string}) {
   return <button onClick={p.onClick} title={p.title} style={{background:'none',border:'none',cursor:'pointer',color:'var(--fg-3)',padding:'5px 6px',borderRadius:0,display:'inline-flex',alignItems:'center',gap:5,fontSize:11,fontFamily:TYPE,letterSpacing:'0.06em',textTransform:'uppercase',transition:'background .1s, color .1s'}}
@@ -29,7 +29,7 @@ function Ico(p: {children: React.ReactNode; onClick?: ()=>void; title?: string})
 
 function StatCard({ label, value, accent }: { label: string; value: string|number; accent: string }) {
   return (
-    <div style={{background:'var(--bg-1)',border:'1px solid var(--bd-2)',borderTop:'2px solid var(--fg)',borderRadius:0,padding:'16px 20px',transition:'border-color .15s'}}
+    <div style={{background:'var(--bg-1)',border:'1px solid var(--bd-2)',borderTop:'1px solid var(--bd-3)',borderRadius:0,padding:'16px 20px',transition:'border-color .15s'}}
       onMouseEnter={e=>(e.currentTarget as HTMLElement).style.borderColor='var(--bd-3)'}
       onMouseLeave={e=>{(e.currentTarget as HTMLElement).style.borderColor='var(--bd-2)'}}>
       <div className="byline" style={{marginBottom:8}}>{label}</div>
@@ -50,7 +50,7 @@ function ActivityChart({ data }: { data: {day:string;count:number}[] }) {
         <div style={{textAlign:'right'}}><p className="font-display" style={{fontSize:26,fontWeight:700,color:'var(--g)',letterSpacing:'-0.02em',lineHeight:1}}>{total}</p><p className="byline" style={{fontSize:10}}>total msgs</p></div>
       </div>
       <div style={{overflowX:'auto',scrollbarWidth:'none'}}>
-        <svg viewBox={`0 0 ${W} ${H+34}`} style={{width:'100%',minWidth:W}}>
+        <svg viewBox={`0 0 ${W} ${H+34}`} style={{display:'block',width:'100%',maxWidth:W*2,minWidth:W}}>
           {[0,25,50,75,100].map(p=><line key={p} x1={0} y1={H-Math.round(p/100*H)+16} x2={W} y2={H-Math.round(p/100*H)+16} stroke="var(--bd)" strokeWidth="1"/>)}
           {data.length>1&&<polygon points={`${fx},${H+16} ${pts} ${lx},${H+16}`} fill="var(--g-dim)"/>}
           {data.length>1&&<polyline points={pts} fill="none" stroke="var(--g)" strokeOpacity=".55" strokeWidth="1.5" strokeLinejoin="round"/>}
@@ -200,7 +200,7 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
       if(xhr.status>=200&&xhr.status<300){notify('Model uploaded');loadImgModels();}
       else{let msg='Upload failed';try{msg=JSON.parse(xhr.responseText)?.error??msg;}catch{}notify(msg,false);}
     };
-    xhr.onerror=()=>{setUploadProg(null);setUploadName('');notify('Upload failed — network error',false);};
+    xhr.onerror=()=>{setUploadProg(null);setUploadName('');notify('Upload failed: network error',false);};
     xhr.send(file);
   }
 
@@ -234,24 +234,24 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
 
   const onlineCount = users.filter(u=>isOnline(u.last_active)).length;
 
-  /* Newspaper data tables: 2px header rule, thin row rules, typewriter column labels. */
+  /* Data tables: hairline rows, mono column labels. */
   const cell: React.CSSProperties = {padding:'10px 14px', borderBottom:'1px solid var(--bd)', color:'var(--fg-2)', fontSize:13};
-  const thead: React.CSSProperties = {padding:'9px 14px', borderBottom:'2px solid var(--fg)', color:'var(--fg-3)', fontSize:10.5, fontWeight:400, textTransform:'uppercase', letterSpacing:'0.1em', fontFamily:TYPE};
+  const thead: React.CSSProperties = {padding:'9px 14px', borderBottom:'1px solid var(--bd-3)', color:'var(--fg-3)', fontSize:10.5, fontWeight:400, textTransform:'uppercase', letterSpacing:'0.1em', fontFamily:TYPE};
 
   return (
     <div style={{minHeight:'100vh',background:'var(--bg)',color:'var(--fg)'}}>
       {/* Action toast */}
       {toast&&(
-        <div className="toast" role="status" aria-live="polite" style={{position:'fixed',top:16,right:16,zIndex:100,display:'flex',alignItems:'center',gap:10,padding:'11px 15px',background:'var(--bg-2)',border:`1px solid ${toast.ok?'rgba(74,222,128,.18)':'rgba(248,113,113,.18)'}`,boxShadow:'var(--sh-lg)',fontSize:13,color:'var(--fg)',maxWidth:340}}>
+        <div className="toast" role="status" aria-live="polite" style={{position:'fixed',top:16,right:16,zIndex:100,display:'flex',alignItems:'center',gap:10,padding:'11px 15px',background:'var(--bg-2)',border:`1px solid ${toast.ok?'var(--g-bd)':'var(--err)'}`,boxShadow:'var(--sh-lg)',fontSize:13,color:'var(--fg)',maxWidth:340}}>
           <span style={{color:toast.ok?'var(--ok)':'var(--err)',fontSize:12,flexShrink:0}}>{toast.ok?'✓':'✕'}</span>
           <span style={{flex:1}}>{toast.msg}</span>
         </div>
       )}
       {/* Header */}
-      <header style={{position:'sticky',top:0,zIndex:10,display:'flex',alignItems:'center',gap:14,padding:'0 24px',height:54,borderBottom:'3px double var(--fg)',background:'var(--bg)'}}>
+      <header style={{position:'sticky',top:0,zIndex:10,display:'flex',alignItems:'center',gap:14,padding:'0 24px',height:54,borderBottom:'1px solid var(--bd-2)',background:'var(--bg)'}}>
         <ChakorWordmark size={24}/>
         <div style={{width:1,height:18,background:'var(--bd-2)'}}/>
-        <span className="kicker">Admin Console</span>
+        <span className="kicker">Admin</span>
         <div style={{marginLeft:'auto',display:'flex',alignItems:'center',gap:16}}>
           {lastRefresh&&<span className="byline" style={{textTransform:'none'}}>Updated {lastRefresh.toLocaleTimeString()}</span>}
           {onlineCount>0&&(
@@ -357,7 +357,7 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
                   <button key={v} onClick={()=>setRespStyle(v)} disabled={!instrLoaded}
                     title={hint}
                     style={{flex:'1 1 140px',textAlign:'left',padding:'8px 12px',borderRadius:0,cursor:'pointer',border:`1px solid ${respStyle===v?'var(--g-bd)':'var(--bd-2)'}`,background:respStyle===v?'var(--g-dim)':'transparent',transition:'all .15s'}}>
-                    <span style={{display:'block',fontSize:12.5,fontWeight:600,color:respStyle===v?'var(--g-text)':'var(--fg-2)',fontFamily:'Newsreader,Georgia,serif'}}>{label}</span>
+                    <span style={{display:'block',fontSize:12.5,fontWeight:600,color:respStyle===v?'var(--g-text)':'var(--fg-2)',fontFamily:'var(--font-sans)'}}>{label}</span>
                     <span style={{display:'block',fontSize:11,color:'var(--fg-4)',marginTop:2}}>{hint}</span>
                   </button>
                 ))}
@@ -386,7 +386,7 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14}}>
                 <div>
                   <p className="headline" style={{fontSize:15,marginBottom:2}}>Image Generation</p>
-                  <p className="byline" style={{textTransform:'none'}}>stable-diffusion.cpp engine · {img?img.mode==='swap'?'swap mode — chat pauses while an image renders':'parallel mode — chat stays live':''} · images are saved into each conversation&apos;s workspace.</p>
+                  <p className="byline" style={{textTransform:'none'}}>stable-diffusion.cpp engine · {img?img.mode==='swap'?'swap mode (chat pauses while an image renders)':'parallel mode (chat stays live)':''} · images are saved into each conversation&apos;s workspace.</p>
                 </div>
                 {img&&<span style={{fontSize:10.5,padding:'4px 10px',letterSpacing:'0.1em',textTransform:'uppercase',background:img.online?cm('var(--ok)',10):cm('var(--err)',10),color:img.online?'var(--ok)':'var(--err)',border:`1px solid ${img.online?cm('var(--ok)',30):cm('var(--err)',30)}`,fontFamily:TYPE}}>{img.online?'engine online':'engine offline'}</span>}
               </div>
@@ -408,7 +408,7 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
                             <button key={u.id} disabled={savingImg||u.is_admin===1}
                               onClick={()=>saveImg({allowlist:on?img.allowlist.filter(id=>id!==u.id):[...img.allowlist,u.id]})}
                               title={u.is_admin===1?'Admins are always allowed':(on?'Revoke access':'Grant access')}
-                              style={{fontSize:12,padding:'4px 10px',borderRadius:0,cursor:u.is_admin===1?'default':'pointer',border:`1px solid ${on?'var(--g-bd)':'var(--bd-2)'}`,background:on?'var(--g-dim)':'transparent',color:on?'var(--g-text)':'var(--fg-3)',fontFamily:'Newsreader,Georgia,serif'}}>
+                              style={{fontSize:12,padding:'4px 10px',borderRadius:0,cursor:u.is_admin===1?'default':'pointer',border:`1px solid ${on?'var(--g-bd)':'var(--bd-2)'}`,background:on?'var(--g-dim)':'transparent',color:on?'var(--g-text)':'var(--fg-3)',fontFamily:'var(--font-sans)'}}>
                               {u.username}{u.is_admin===1?' · admin':''}
                             </button>
                           );
@@ -424,7 +424,7 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
                       {([['fast','Fast','512×512 · 12 steps'],['balanced','Balanced','768×768 · 20 steps'],['quality','Quality','1024×1024 · 30 steps']] as const).map(([v,label,hint])=>(
                         <button key={v} disabled={savingImg} onClick={()=>saveImg({quality:v})}
                           style={{flex:'1 1 140px',textAlign:'left',padding:'8px 12px',borderRadius:0,cursor:'pointer',border:`1px solid ${img.quality===v?'var(--g-bd)':'var(--bd-2)'}`,background:img.quality===v?'var(--g-dim)':'transparent',transition:'all .15s'}}>
-                          <span style={{display:'block',fontSize:12.5,fontWeight:600,color:img.quality===v?'var(--g-text)':'var(--fg-2)',fontFamily:'Newsreader,Georgia,serif'}}>{label}</span>
+                          <span style={{display:'block',fontSize:12.5,fontWeight:600,color:img.quality===v?'var(--g-text)':'var(--fg-2)',fontFamily:'var(--font-sans)'}}>{label}</span>
                           <span style={{display:'block',fontSize:11,color:'var(--fg-4)',marginTop:2}}>{hint}</span>
                         </button>
                       ))}
@@ -447,7 +447,7 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
                           <button disabled={savingImg} onClick={()=>dirEdit&&saveImg({modelsHome:dirEdit})} className="btn btn-outline" style={{fontSize:11,padding:'5px 12px'}}>Save</button>
                           <button onClick={()=>setDirEdit(null)} className="btn btn-outline" style={{fontSize:11,padding:'5px 12px'}}>Cancel</button>
                         </div>}
-                    <p style={{fontSize:11.5,color:'var(--fg-4)',margin:'6px 0 0'}}>Changing the folder does not move files — move them yourself, or upload below into the new folder.</p>
+                    <p style={{fontSize:11.5,color:'var(--fg-4)',margin:'6px 0 0'}}>Changing the folder does not move files; move them yourself, or upload below into the new folder.</p>
                   </div>
 
                   <div>
@@ -468,7 +468,7 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
                           <div style={{height:6,background:'var(--bd-2)',overflow:'hidden'}}>
                             <div style={{height:'100%',width:`${Math.round(uploadProg*100)}%`,background:'var(--g-bd)',transition:'width .2s'}}/>
                           </div>
-                          <p style={{fontSize:11.5,color:'var(--fg-4)',margin:'6px 0 0'}}>Uploading {uploadName} — {Math.round(uploadProg*100)}%. Keep this tab open.</p>
+                          <p style={{fontSize:11.5,color:'var(--fg-4)',margin:'6px 0 0'}}>Uploading {uploadName}: {Math.round(uploadProg*100)}%. Keep this tab open.</p>
                         </div>}
                   </div>
 
@@ -623,7 +623,7 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
               {items:convs.map(c=>({key:c.id,label:c.title,sub:`${c.msg_count} msgs · ${rel(c.updated_at)}`,active:selectedConv?.id===c.id,online:false,onClick:()=>selectConv(c)})),header:selectedUser?`${selectedUser.username}'s chats`:'Select a user',w:200},
             ].map((panel,pi)=>(
               <div key={pi} style={{width:narrow?'100%':panel.w,flexShrink:0,maxHeight:narrow?220:undefined,display:'flex',flexDirection:'column',background:'var(--bg-1)',border:'1px solid var(--bd-2)',borderRadius:0,overflow:'hidden'}}>
-                <div style={{padding:'10px 12px',borderBottom:'2px solid var(--fg)'}}>
+                <div style={{padding:'10px 12px',borderBottom:'1px solid var(--bd-3)'}}>
                   <p className="byline">{panel.header}</p>
                 </div>
                 <div style={{overflowY:'auto',flex:1}}>
@@ -642,14 +642,14 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
               </div>
             ))}
             <div style={{flex:1,minWidth:0,height:narrow?'60vh':undefined,display:'flex',flexDirection:'column',background:'var(--bg-1)',border:'1px solid var(--bd-2)',borderRadius:0,overflow:'hidden'}}>
-              <div style={{padding:'10px 14px',borderBottom:'2px solid var(--fg)',display:'flex',alignItems:'center',justifyContent:'space-between',flexShrink:0}}>
+              <div style={{padding:'10px 14px',borderBottom:'1px solid var(--bd-3)',display:'flex',alignItems:'center',justifyContent:'space-between',flexShrink:0}}>
                 <p className="byline" style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{selectedConv?selectedConv.title:'Select a conversation'}</p>
                 {selectedConv&&<span className="byline" style={{flexShrink:0,marginLeft:8}}>{chatMsgs.filter(m=>m.role!=='system').length} msgs</span>}
               </div>
               <div style={{overflowY:'auto',flex:1,padding:14,display:'flex',flexDirection:'column',gap:12}}>
                 {loadingMsgs&&<div style={{fontSize:13,color:'var(--fg-3)'}}>Loading…</div>}
-                {!selectedConv&&!loadingMsgs&&<p style={{fontSize:13,color:'var(--fg-4)',fontStyle:'italic',padding:'24px 4px'}}>Pick a user, then a conversation, to read the transcript.</p>}
-                {selectedConv&&!loadingMsgs&&chatMsgs.filter(m=>m.role!=='system').length===0&&<p style={{fontSize:13,color:'var(--fg-4)',fontStyle:'italic',padding:'24px 4px'}}>No messages in this conversation.</p>}
+                {!selectedConv&&!loadingMsgs&&<p style={{fontSize:13,color:'var(--fg-4)',padding:'24px 4px'}}>Pick a user, then a conversation, to read the transcript.</p>}
+                {selectedConv&&!loadingMsgs&&chatMsgs.filter(m=>m.role!=='system').length===0&&<p style={{fontSize:13,color:'var(--fg-4)',padding:'24px 4px'}}>No messages in this conversation.</p>}
                 {chatMsgs.filter(m=>m.role!=='system').map(m=>(
                   <div key={m.id} style={{display:'flex',justifyContent:m.role==='user'?'flex-end':'flex-start'}}>
                     <div style={{maxWidth:'88%',fontSize:13.5,lineHeight:1.6,padding:'9px 13px',borderRadius:0,background:m.role==='user'?'var(--bg-2)':'transparent',border:m.role==='user'?'1px solid var(--bd-2)':'none',borderLeft:m.role!=='user'?'2px solid var(--g-bd)':undefined,paddingLeft:m.role!=='user'?12:undefined}}>
@@ -667,8 +667,8 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
       {/* Reset PW modal */}
       {resetModal&&(
         <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.6)',backdropFilter:'blur(6px)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:50,padding:16}}>
-          <div ref={resetTrapRef} role="dialog" aria-modal="true" aria-label="Reset password" className="modal" style={{width:'100%',maxWidth:400,background:'var(--bg-1)',border:'1px solid var(--bd-2)',borderTop:'3px double var(--fg)',borderRadius:0,padding:28,boxShadow:'var(--sh-lg)'}}>
-            <p className="kicker" style={{marginBottom:6}}>Credentials Desk</p>
+          <div ref={resetTrapRef} role="dialog" aria-modal="true" aria-label="Reset password" className="modal" style={{width:'100%',maxWidth:400,background:'var(--bg-1)',border:'1px solid var(--bd-2)',borderTop:'1px solid var(--bd-2)',borderRadius:0,padding:28,boxShadow:'var(--sh-lg)'}}>
+            <p className="kicker" style={{marginBottom:6}}>Credentials</p>
             <h3 className="headline" style={{fontSize:19,marginBottom:6}}>Reset Password</h3>
             {!resetModal.tempPassword?(
               <>
@@ -682,7 +682,7 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
               <>
                 <p style={{fontSize:13.5,color:'var(--fg-3)',marginBottom:12}}>Temporary password for <strong style={{color:'var(--fg)'}}>{resetModal.user.username}</strong>:</p>
                 <div style={{position:'relative',background:'var(--bg-2)',border:'1px solid var(--bd-2)',borderRadius:0,padding:'14px 44px 14px 16px',marginBottom:8}}>
-                  <code style={{fontSize:16,fontFamily:"'JetBrains Mono',monospace",color:'var(--g-text)',letterSpacing:'0.15em',userSelect:'all'}}>{resetModal.tempPassword}</code>
+                  <code style={{fontSize:16,fontFamily:'var(--font-mono)',color:'var(--g-text)',letterSpacing:'0.15em',userSelect:'all'}}>{resetModal.tempPassword}</code>
                   <button onClick={async()=>{await navigator.clipboard.writeText(resetModal.tempPassword!);setCopiedPw(true);setTimeout(()=>setCopiedPw(false),2000);}}
                     style={{position:'absolute',right:10,top:'50%',transform:'translateY(-50%)',background:'none',border:'none',cursor:'pointer',color:copiedPw?'var(--g)':'var(--fg-3)',fontSize:11,fontFamily:TYPE,textTransform:'uppercase'}}>
                     {copiedPw?'Copied!':'Copy'}
@@ -700,7 +700,7 @@ export default function AdminPanel({ selfId }: { selfId: number }) {
       {confirm&&(
         <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.6)',backdropFilter:'blur(6px)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:50,padding:16}}>
           <div ref={confirmTrapRef} role="alertdialog" aria-modal="true" aria-label="Delete user" className="modal" style={{width:'100%',maxWidth:400,background:'var(--bg-1)',border:`1px solid ${cm('var(--err)',35)}`,borderRadius:0,padding:28,boxShadow:'var(--sh-lg)'}}>
-            <p className="kicker" style={{marginBottom:6}}>Errata</p>
+            <p className="kicker" style={{marginBottom:6}}>Error</p>
             <h3 className="headline" style={{fontSize:19,marginBottom:6}}>Delete User</h3>
             <p style={{fontSize:13.5,color:'var(--fg-3)',marginBottom:12}}>This will permanently delete <strong style={{color:'var(--fg)'}}>{confirm.user.username}</strong>.</p>
             <div style={{background:cm('var(--err)',7),border:`1px solid ${cm('var(--err)',25)}`,borderRadius:0,padding:'10px 14px',marginBottom:20,fontSize:12,color:'var(--fg-3)',fontFamily:TYPE}}>

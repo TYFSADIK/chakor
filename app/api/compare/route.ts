@@ -4,6 +4,7 @@ import { streamForModel } from '@/lib/dispatch';
 import { resolveChatModel } from '@/lib/models';
 import { isAdminSession } from '@/lib/guard';
 import { getSetting } from '@/lib/db';
+import { withoutDashes } from '@/lib/dash-filter';
 import { buildSystemPrompt } from '@/lib/system-prompt';
 import { sseStream } from '@/lib/sse';
 import { logger, errText } from '@/lib/logger';
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
         signal: req.signal,
         onStats: (s) => sink.send({ stats: s }),
       });
-      for await (const d of deltas) {
+      for await (const d of withoutDashes(deltas)) {
         if (!sink.send({ delta: d })) break;
       }
     } catch (err: unknown) {

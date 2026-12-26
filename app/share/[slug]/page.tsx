@@ -27,14 +27,14 @@ export default async function SharePage({ params }: Params) {
       {/* Masthead */}
       <header style={{ maxWidth: 760, margin: '0 auto', padding: '34px 20px 0', textAlign: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingBottom: 10 }}>
-          <span className="byline">Public edition</span>
+          <span className="byline">Public share · read only</span>
           <span className="byline">{dateline}</span>
         </div>
         <hr className="rule-thin" />
         <h1 className="masthead-name" style={{ fontSize: 'clamp(38px, 8vw, 60px)', padding: '14px 0 10px' }}>
           {APP.name}
         </h1>
-        <hr className="rule-double" />
+        <hr className="rule-thin" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '8px 0' }}>
           <span className="kicker">Shared conversation</span>
           <Link href="/" className="byline" style={{ color: 'var(--cyan)', textDecoration: 'none' }}>
@@ -51,15 +51,15 @@ export default async function SharePage({ params }: Params) {
         </h2>
         <p className="byline" style={{ marginBottom: 22 }}>
           Transcript · {messages.length} {messages.length === 1 ? 'entry' : 'entries'}
-          {APP.creator ? ` · Printed by ${APP.creator}` : ''}
+          {APP.creator ? ` · Shared by ${APP.creator}` : ''}
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
           {messages.map((msg) => (
             msg.role === 'user' ? (
               /* Reader's letter: an inset card on darker stock. */
-              <div key={msg.id} style={{ background: 'var(--bg-1)', border: '1px solid var(--bd-2)', borderLeft: '3px solid var(--fg)', padding: '13px 16px' }}>
-                <p className="kicker" style={{ marginBottom: 6, fontSize: 10 }}>The Reader writes</p>
+              <div key={msg.id} style={{ background: 'var(--bg-1)', border: '1px solid var(--bd-2)', borderLeft: '2px solid var(--fg-3)', padding: '13px 16px' }}>
+                <p className="kicker" style={{ marginBottom: 6, fontSize: 10 }}>Prompt</p>
                 {msg.images && msg.images.length > 0 && (
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: msg.content ? 10 : 0 }}>
                     {msg.images.map((src, i) => (
@@ -75,10 +75,10 @@ export default async function SharePage({ params }: Params) {
                 )}
               </div>
             ) : (
-              /* The paper answers: running article copy. Same markdown pipeline
+              /* Model reply. Same markdown pipeline
                  as the chat: GFM, syntax highlighting, copyable code blocks. */
               <div key={msg.id}>
-                <p className="kicker" style={{ marginBottom: 8, fontSize: 10 }}>{APP.name} replies</p>
+                <p className="kicker" style={{ marginBottom: 8, fontSize: 10 }}>Response · {APP.name}</p>
                 {msg.sources && msg.sources.length > 0 && <SourceCards sources={msg.sources} />}
                 <div className="prose-ai" style={{ fontSize: 15.5 }}>
                   <Markdown>{msg.content}</Markdown>
@@ -88,8 +88,8 @@ export default async function SharePage({ params }: Params) {
           ))}
         </div>
 
-        {/* Colophon */}
-        <hr className="rule-double" style={{ marginTop: 40 }} />
+        {/* Footer */}
+        <hr className="rule-thin" style={{ marginTop: 40 }} />
         <div style={{ textAlign: 'center', padding: '16px 0 4px' }}>
           <p className="masthead-name" style={{ fontSize: 22, marginBottom: 6 }}>{APP.name}</p>
           <p className="byline">

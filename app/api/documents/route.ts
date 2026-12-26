@@ -6,7 +6,7 @@ import { extractText, chunkText } from '@/lib/rag';
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 const MAX_DOCS_PER_USER = 20;
 const ALLOWED_MIME = new Set(['application/pdf', 'text/plain', 'text/markdown', 'text/x-markdown']);
-const ALLOWED_EXT = new Set(['pdf', 'txt', 'md']);
+const ALLOWED_EXT = new Set(['pdf', 'docx', 'txt', 'md', 'csv', 'json', 'html', 'log']);
 
 export async function GET() {
   const authd = await requireUser();
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   const ext = (file.name.split('.').pop() ?? '').toLowerCase();
   if (!ALLOWED_MIME.has(file.type) && !ALLOWED_EXT.has(ext)) {
     return NextResponse.json(
-      { error: 'Unsupported file type. Upload PDF, TXT, or MD files.' },
+      { error: 'Unsupported file type. Upload PDF, Word (.docx), TXT, MD, CSV, JSON or HTML files.' },
       { status: 400 },
     );
   }
@@ -65,6 +65,6 @@ export async function POST(req: NextRequest) {
     // Keep the real detail (which can contain server paths from pdf-parse)
     // server-side; the client gets a generic message.
     console.error('Document processing error:', err);
-    return NextResponse.json({ error: 'Could not read that PDF' }, { status: 500 });
+    return NextResponse.json({ error: 'Could not read that file' }, { status: 500 });
   }
 }

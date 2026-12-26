@@ -288,7 +288,7 @@ export default function AgentWorkspace({
               title={agentMode ? 'Turn Agent Mode off' : 'Turn Agent Mode on'}
               style={{
                 width: '100%', minHeight: 44, borderRadius: 0, fontSize: 13, fontWeight: 700,
-                fontFamily: "'Special Elite', monospace", letterSpacing: '0.14em', textTransform: 'uppercase',
+                fontFamily: 'var(--font-mono)', letterSpacing: '0.14em', textTransform: 'uppercase',
                 cursor: 'pointer', transition: 'background .15s',
                 border: agentMode ? '2px solid var(--g)' : '1px solid var(--bd-2)',
                 background: agentMode ? 'var(--g-dim)' : 'var(--bg-2)',
@@ -297,7 +297,7 @@ export default function AgentWorkspace({
             >
               Agent Mode: {agentMode ? 'On' : 'Off'}
             </button>
-            <p style={{ fontSize: 12, color: 'var(--fg-3)', margin: '8px 2px 0', lineHeight: 1.5, fontStyle: 'italic' }}>
+            <p style={{ fontSize: 12, color: 'var(--fg-3)', margin: '8px 2px 0', lineHeight: 1.5 }}>
               {agentMode
                 ? 'Messages go to the agent. It can research, write code, and create files.'
                 : 'Turn on to let the AI create files, run code, and work in steps.'}
@@ -325,7 +325,7 @@ export default function AgentWorkspace({
           {/* Files */}
           <div style={{ flex: 1, overflowY: 'auto', padding: '10px 12px' }}>
             <h3 className="kicker" style={{ margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: 6 }}>
-              From the Desk
+              Files
               {files.length > 0 && (
                 <span style={{ fontSize: 10.5, background: 'var(--bg-3)', borderRadius: 0, padding: '1px 7px', color: 'var(--fg-3)' }}>
                   {files.length}
@@ -385,10 +385,10 @@ export default function AgentWorkspace({
             )}
           </div>
 
-          {/* Activity log: the wire desk */}
-          <div style={{ height: '42%', borderTop: '3px double var(--fg)', display: 'flex', flexDirection: 'column' }}>
+          {/* Activity log */}
+          <div style={{ height: '42%', borderTop: '1px solid var(--bd-2)', display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 14px 4px' }}>
-              <h3 className="kicker" style={{ margin: 0 }}>The Wire Desk</h3>
+              <h3 className="kicker" style={{ margin: 0 }}>Run log</h3>
               {logs.length > 0 && !isRunning && (
                 <button
                   onClick={() => setLogs([])}
@@ -407,8 +407,8 @@ export default function AgentWorkspace({
               style={{ flex: 1, overflowY: 'auto', padding: '0 12px 10px', display: 'flex', flexDirection: 'column', gap: 6 }}
             >
               {logs.length === 0 && (
-                <p style={{ fontSize: 12.5, color: 'var(--fg-3)', margin: '4px 2px', fontStyle: 'italic' }}>
-                  Nothing on the wire yet. The agent&apos;s dispatches will be filed here.
+                <p style={{ fontSize: 12.5, color: 'var(--fg-3)', margin: '4px 2px' }}>
+                  No runs yet. Each step the agent takes shows up here.
                 </p>
               )}
               {(() => {
@@ -434,7 +434,7 @@ export default function AgentWorkspace({
                       margin: '6px 0 0', padding: '8px 10px', background: 'var(--bg-2)',
                       borderLeft: '2px solid var(--bd-3)',
                       fontSize: 10.5, color: 'var(--fg-3)', whiteSpace: 'pre-wrap',
-                      wordBreak: 'break-word', maxHeight: 160, overflowY: 'auto', fontFamily: 'JetBrains Mono,monospace',
+                      wordBreak: 'break-word', maxHeight: 160, overflowY: 'auto', fontFamily: 'var(--font-mono)',
                     }}>
                       {log.detail}
                     </pre>
@@ -444,7 +444,7 @@ export default function AgentWorkspace({
                     return (
                       <div key={log.id} className="wire-dispatch">
                         <div className="wire-dispatch-head">
-                          <span>Dispatch No. {dispatchNo.get(log.id)}</span>
+                          <span>Step {dispatchNo.get(log.id)}</span>
                           <span>{time}</span>
                         </div>
                         <div style={{ padding: '7px 12px', display: 'flex', gap: 8, alignItems: 'baseline' }}>
@@ -459,7 +459,7 @@ export default function AgentWorkspace({
                     return (
                       <div key={log.id} className="wire-errata" style={{ padding: '8px 12px' }}>
                         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                          <span className="stamp" style={{ fontSize: 9, padding: '2px 7px', flexShrink: 0 }}>Errata</span>
+                          <span className="stamp" style={{ fontSize: 9, padding: '2px 7px', flexShrink: 0 }}>Error</span>
                           <span style={{ flex: 1, fontSize: 12.5, lineHeight: 1.45 }}>{log.message}</span>
                           {detailBtn}
                         </div>
@@ -478,7 +478,7 @@ export default function AgentWorkspace({
                   }
                   if (log.kind === 'final_answer') {
                     return (
-                      <div key={log.id} style={{ borderTop: '3px double var(--fg)', borderBottom: '3px double var(--fg)', padding: '7px 2px', textAlign: 'center' }}>
+                      <div key={log.id} style={{ borderTop: '1px solid var(--bd-2)', borderBottom: '1px solid var(--bd-2)', padding: '7px 2px', textAlign: 'center' }}>
                         <p className="headline" style={{ fontSize: 15, margin: 0 }}>{log.message}</p>
                         <p className="wire-status" style={{ margin: '3px 0 0', textTransform: 'none', letterSpacing: '0.05em' }}>{time}</p>
                       </div>

@@ -83,6 +83,9 @@ export async function* runAgent(opts: AgentOptions): AsyncGenerator<string> {
   const msgs: Record<string, unknown>[] = trimToContext(opts.messages, opts.model.contextWindow)
     .map((m) => ({ role: m.role, content: m.content }));
 
+  // Small models like to repeat a call. Hand back the first result instead.
+  const seen = new Map<string, string>();
+
   for (let round = 0; round < MAX_ROUNDS; round++) {
     // On the last allowed round, drop tools so the model is forced to answer.
     const offerTools = tools.length > 0 && round < MAX_ROUNDS - 1;
@@ -99,6 +102,8 @@ export async function* runAgent(opts: AgentOptions): AsyncGenerator<string> {
         model: cfg.model,
         messages: msgs,
         stream: false,
+        temperature: 0.4,
+        max_tokens: 4096,
         ...(offerTools ? { tools, tool_choice: 'auto' } : {}),
       }),
     }).catch((e) => {
@@ -122,12 +127,17 @@ export async function* runAgent(opts: AgentOptions): AsyncGenerator<string> {
       for (const tc of toolCalls) {
         const name = tc.function?.name ?? '';
         let args: Record<string, unknown> = {};
-        try { args = JSON.parse(tc.function?.arguments || '{}'); } catch { /* malformed args */ }
+        let badArgs = false;
+        try { args = JSON.parse(tc.function?.arguments || '{}'); } catch { badArgs = true; }
+        const key = `${name}:${JSON.stringify(args)}`;
         const spec = TOOLS[name];
         let result: string;
         if (!spec) result = `Unknown tool: ${name}`;
+        else if (badArgs) result = 'Not run: the arguments were not valid JSON. Call the tool again with valid JSON.';
+        else if (seen.has(key)) result = `You already ran this. Same result as before:\n${seen.get(key)}`;
         else { try { result = await spec.run(args, { userId: opts.userId }); } catch (e) { result = `Error: ${e instanceof Error ? e.message : 'tool failed'}`; } }
         result = result.slice(0, 6000);
+        if (!badArgs && !seen.has(key)) seen.set(key, result);
         opts.onTool?.({ name: name || 'tool', args: tc.function?.arguments || '', result });
         msgs.push({ role: 'tool', tool_call_id: tc.id, content: result });
       }

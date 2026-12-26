@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     await fs.stat(dest);
-    return NextResponse.json({ error: 'a model with that name already exists — delete it first' }, { status: 409 });
+    return NextResponse.json({ error: 'a model with that name already exists; delete it first' }, { status: 409 });
   } catch { /* does not exist: good */ }
 
   let bytes = 0;

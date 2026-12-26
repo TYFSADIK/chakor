@@ -1,88 +1,98 @@
-@import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=IM+Fell+English:ital@0;1&family=Special+Elite&family=JetBrains+Mono:wght@400;500;600&display=swap');
+/* Fonts are self hosted: the CSP allows no third party origins, and a private
+   app should not call Google on every page load. */
+@font-face { font-family: 'Geist'; src: url('/fonts/geist.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/fonts/geist-mono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ─── Design tokens ─────────────────────────────────────────── */
-/* "Morning edition": aged wood-pulp paper, charcoal ink, one brick-red
-   accent used the way a press uses a second colour: sparingly. */
+/* "Operational": a control room for your own models. Near-black panels,
+   hairline rules, mono labels, square-ish corners and one quiet signal
+   colour. Every boundary is drawn, nothing floats on a glow.
+   Dark is the default (see the no-flash script in app/layout.tsx).
+   Light is the "white chapter": warm paper white with the same grid. */
 :root {
-  /* Paper */
-  --bg:     #f3ead9;   /* aged sheet */
-  --bg-1:   #ede1ca;   /* slightly darker stock */
-  --bg-2:   #e4d6ba;   /* inset panels */
-  --bg-3:   #d6c6a4;   /* hover states */
-  --bg-4:   #b9a77f;   /* strong hover, scrollbars */
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Ink hierarchy */
-  --fg:     #221d15;   /* charcoal ink */
-  --fg-2:   #4a4130;
-  --fg-3:   #6e6250;
-  --fg-4:   #8a7c64;
+  /* Surfaces (white chapter) */
+  --bg:     #f1f1ec;
+  --bg-1:   #f7f7f3;
+  --bg-2:   #e8e8e2;
+  --bg-3:   #dcdcd5;
+  --bg-4:   #b9bab3;
 
-  /* Rules (print borders) */
-  --bd:     rgba(34,29,21,0.14);
-  --bd-2:   rgba(34,29,21,0.24);
-  --bd-3:   rgba(34,29,21,0.38);
+  /* Ink */
+  --fg:     #0b0d0e;
+  --fg-2:   #34393c;
+  --fg-3:   #5d6467;
+  --fg-4:   #80878a;
 
-  /* Press accent — brick red, the "second colour" */
-  --g:      #a63a2e;
-  --g-dim:  rgba(166,58,46,0.08);
-  --g-bd:   rgba(166,58,46,0.30);
+  /* Hairlines */
+  --bd:     rgba(11,13,14,0.10);
+  --bd-2:   rgba(11,13,14,0.16);
+  --bd-3:   rgba(11,13,14,0.30);
+
+  /* Signal: a muted mineral green. Recolourable from the theme editor. */
+  --g:      #2f7d68;
+  --g-dim:  rgba(47,125,104,0.08);
+  --g-bd:   rgba(47,125,104,0.30);
   --g-glow: none;
-  --g-text: #8c2f24;
+  --g-text: #23634f;
 
-  /* Status inks */
-  --ok:     #4a7c43;
-  --err:    #a63a2e;
+  --ok:     #2f7d4f;
+  --err:    #b23b33;
   --warn:   #9a6a1f;
-  --cyan:   #315c74;   /* links on the public share page */
+  --cyan:   #2f6680;
 
-  /* Radius — a press sheet has square corners */
-  --r-xs: 0px;
-  --r-sm: 1px;
-  --r:    2px;
-  --r-md: 2px;
-  --r-lg: 3px;
-  --r-xl: 4px;
+  --r-xs: 2px;
+  --r-sm: 2px;
+  --r:    3px;
+  --r-md: 4px;
+  --r-lg: 6px;
+  --r-xl: 8px;
 
-  /* Shadows — paper lifts, never neon */
-  --sh:    0 1px 0 rgba(34,29,21,0.06), 0 6px 18px rgba(34,29,21,0.10);
-  --sh-lg: 0 2px 0 rgba(34,29,21,0.06), 0 14px 40px rgba(34,29,21,0.16);
+  --sh:    0 1px 0 rgba(11,13,14,0.04);
+  --sh-lg: 0 18px 50px -20px rgba(11,13,14,0.25);
   --sh-g:  0 0 0 1px var(--g-bd);
+
+  --grid-line: rgba(11,13,14,0.05);
 }
 
-/* "Midnight edition": the same sheet read under a desk lamp. */
 html.dark {
-  --bg:     #17140e;
-  --bg-1:   #1d1912;
-  --bg-2:   #26211a;
-  --bg-3:   #332c20;
-  --bg-4:   #4c4230;
+  --bg:     #080a0b;
+  --bg-1:   #0d1012;
+  --bg-2:   #121618;
+  --bg-3:   #1a1f22;
+  --bg-4:   #2a3135;
 
-  --fg:     #e9dfc8;
-  --fg-2:   #c6b898;
-  --fg-3:   #9c8f71;
-  --fg-4:   #877a5f;
+  --fg:     #f1f1ec;
+  --fg-2:   #c4c8c6;
+  --fg-3:   #92999c;
+  --fg-4:   #6b7376;
 
-  --bd:     rgba(233,223,200,0.10);
-  --bd-2:   rgba(233,223,200,0.18);
-  --bd-3:   rgba(233,223,200,0.30);
+  --bd:     rgba(241,241,236,0.08);
+  --bd-2:   rgba(241,241,236,0.14);
+  --bd-3:   rgba(241,241,236,0.26);
 
-  --g:      #c4594a;
-  --g-dim:  rgba(196,89,74,0.10);
-  --g-bd:   rgba(196,89,74,0.34);
-  --g-text: #dc8d7d;
+  --g:      #b7d8cd;
+  --g-dim:  rgba(183,216,205,0.07);
+  --g-bd:   rgba(183,216,205,0.28);
+  --g-text: #cfe6de;
 
-  --ok:     #7fa872;
-  --err:    #d07364;
-  --warn:   #cfa152;
-  --cyan:   #7fa3b8;
+  --ok:     #8fc7a4;
+  --err:    #e5877c;
+  --warn:   #d8b36a;
+  --cyan:   #9cc3d6;
 
-  --sh:    0 1px 0 rgba(0,0,0,0.3), 0 6px 18px rgba(0,0,0,0.35);
-  --sh-lg: 0 2px 0 rgba(0,0,0,0.3), 0 14px 40px rgba(0,0,0,0.5);
+  --sh:    0 1px 0 rgba(0,0,0,0.4);
+  --sh-lg: 0 24px 60px -24px rgba(0,0,0,0.8);
   --sh-g:  0 0 0 1px var(--g-bd);
+
+  --grid-line: rgba(241,241,236,0.035);
+  color-scheme: dark;
 }
 
 /* ─── Base ───────────────────────────────────────────────────── */
@@ -91,27 +101,14 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
-  font-size: 15px;
-  line-height: 1.6;
+  font-family: var(--font-sans);
+  font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
-
-/* Paper grain: a faint fixed noise plate over the whole edition. */
-body::before {
-  content: '';
-  position: fixed; inset: 0;
-  pointer-events: none;
-  z-index: 2147483000;
-  opacity: 0.55;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
-}
-html.dark body::before { mix-blend-mode: screen; opacity: 0.35; }
+.tabular, .stat-block, .font-type { font-variant-numeric: tabular-nums; }
 
 /* ─── Scrollbar ──────────────────────────────────────────────── */
-::-webkit-scrollbar           { width: 4px; height: 4px; }
+::-webkit-scrollbar           { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track     { background: transparent; }
 ::-webkit-scrollbar-thumb     { background: var(--bg-4); border-radius: 0; }
 ::-webkit-scrollbar-thumb:hover{ background: var(--fg-4); }
@@ -120,192 +117,181 @@ html.dark body::before { mix-blend-mode: screen; opacity: 0.35; }
 
 /* ─── Focus ──────────────────────────────────────────────────── */
 :focus-visible {
-  outline: 1px dashed var(--g);
+  outline: 1px solid var(--g);
   outline-offset: 2px;
-  border-radius: 0;
+  border-radius: var(--r-xs);
 }
 
-/* ─── Selection ──────────────────────────────────────────────── */
-::selection { background: rgba(166,58,46,0.22); color: var(--fg); }
+::selection { background: var(--g-bd); color: var(--fg); }
 
-/* ─── Newspaper primitives ───────────────────────────────────── */
-/* Thick-and-thin press rule. */
-.rule-double {
-  border: none;
-  border-top: 3px double var(--fg);
-  margin: 0;
-}
-.rule-thin  { border: none; border-top: 1px solid var(--bd-2); margin: 0; }
-.rule-fat   { border: none; border-top: 2px solid var(--fg); margin: 0; }
+/* ─── System primitives ──────────────────────────────────────── */
+/* These keep their old class names so every screen picks up the new
+   system without a rewrite. */
+.rule-double { border: none; border-top: 1px solid var(--bd-2); margin: 0; }
+.rule-thin   { border: none; border-top: 1px solid var(--bd); margin: 0; }
+.rule-fat    { border: none; border-top: 1px solid var(--bd-3); margin: 0; }
 
-/* Kicker: small-caps section label above a headline. */
+/* Section label: mono, uppercase, led by a short rule. */
 .kicker {
-  font-family: 'Special Elite', 'JetBrains Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.18em;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--g);
+  color: var(--fg-3);
 }
+.kicker-rule { display: inline-flex; align-items: center; gap: 10px; }
 
-/* Byline / dateline: typewriter small print. */
+/* Metadata line. */
 .byline {
-  font-family: 'Special Elite', 'JetBrains Mono', monospace;
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
   color: var(--fg-3);
   text-transform: uppercase;
 }
 
-/* Headline serif. */
 .headline {
-  font-family: 'Old Standard TT', Georgia, serif;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.08;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
   color: var(--fg);
 }
 
-/* Drop cap for article-style openings. */
-.dropcap::first-letter {
-  font-family: 'IM Fell English', Georgia, serif;
-  font-size: 3.4em;
-  line-height: 0.82;
-  float: left;
-  padding: 4px 8px 0 0;
-  color: var(--fg);
-}
+/* Drop caps belonged to the old print theme. Neutralised. */
+.dropcap::first-letter { all: unset; }
 
-/* Rotated rubber stamp. */
+/* Status tag: a small outlined mono label. */
 .stamp {
   display: inline-block;
-  font-family: 'Special Elite', monospace;
-  font-size: 11px;
-  letter-spacing: 0.22em;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--g);
-  border: 2px solid var(--g);
-  padding: 3px 10px;
-  transform: rotate(-4deg);
-  opacity: 0.9;
+  color: var(--g-text);
+  border: 1px solid var(--g-bd);
+  background: var(--g-dim);
+  padding: 2px 8px;
+  border-radius: var(--r-xs);
 }
 
-/* Masthead nameplate. */
+/* Wordmark. */
 .masthead-name {
-  font-family: 'UnifrakturMaguntia', 'Old Standard TT', serif;
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: -0.04em;
   line-height: 1;
   color: var(--fg);
 }
 
-/* Justified editorial columns (welcome / marketing copy). */
-.col-2 { columns: 2; column-gap: 28px; column-rule: 1px solid var(--bd-2); text-align: justify; hyphens: auto; }
-@media (max-width: 720px) { .col-2 { columns: 1; } }
+.col-2 { columns: 1; }
 
-/* Room for the collapsed workspace bar above the composer on phones. */
+/* Corner ticks on a framed panel. */
+.frame { position: relative; border: 1px solid var(--bd-2); background: var(--bg-1); }
+.frame::before, .frame::after {
+  content: ''; position: absolute; width: 7px; height: 7px;
+  border: 1px solid var(--bd-3); background: var(--bg);
+}
+.frame::before { top: -4px; left: -4px; }
+.frame::after  { bottom: -4px; right: -4px; }
+
 @media (max-width: 767px) {
   .composer-wrap { padding-bottom: 56px !important; }
-  /* On phones the front page starts at the top instead of being vertically
-     centered, so the masthead is never clipped above the fold. */
   .welcome-front { min-height: 0 !important; justify-content: flex-start !important; padding-top: 22px; }
 }
 
-/* Front-page section grid (welcome suggestions). Two columns only when the
-   center chat column is wide enough: viewport minus sidebar (260) and
-   workspace (320) must leave roughly 500px or more. */
-.front-grid { display: grid; grid-template-columns: repeat(2, 1fr); border-left: 1px solid var(--bd-2); }
+/* Welcome prompt grid: two columns only when the chat column is wide. */
+.front-grid { display: grid; grid-template-columns: repeat(2, 1fr); border-left: 1px solid var(--bd-2); border-top: 1px solid var(--bd-2); }
 @media (max-width: 1080px) { .front-grid { grid-template-columns: 1fr; } }
 
-/* ─── Prose — AI message content ────────────────────────────── */
+/* ─── Prose: AI message content ─────────────────────────────── */
 .prose-ai {
   color: var(--fg);
-  font-size: var(--chat-font, 15.5px);
-  line-height: 1.8;
+  font-size: var(--chat-font, 15px);
+  line-height: 1.72;
   word-break: break-word;
 }
 .prose-ai > *:first-child { margin-top: 0; }
 .prose-ai > *:last-child  { margin-bottom: 0; }
 .prose-ai p         { margin-bottom: 14px; }
-.prose-ai h1        { font-family: 'Old Standard TT', serif; font-size: 1.5em; font-weight: 700; color: var(--fg); margin: 24px 0 10px; letter-spacing: -0.01em; line-height: 1.15; border-bottom: 3px double var(--fg); padding-bottom: 6px; }
-.prose-ai h2        { font-family: 'Old Standard TT', serif; font-size: 1.25em; font-weight: 700; color: var(--fg); margin: 20px 0 8px; }
-.prose-ai h3        { font-family: 'Old Standard TT', serif; font-size: 1.08em; font-weight: 700; color: var(--fg); margin: 16px 0 6px; }
-.prose-ai h4,.prose-ai h5,.prose-ai h6 { font-weight: 700; color: var(--fg-2); margin: 14px 0 4px; }
+.prose-ai h1        { font-size: 1.45em; font-weight: 600; letter-spacing: -0.025em; color: var(--fg); margin: 26px 0 10px; line-height: 1.2; padding-bottom: 8px; border-bottom: 1px solid var(--bd-2); }
+.prose-ai h2        { font-size: 1.2em; font-weight: 600; letter-spacing: -0.02em; color: var(--fg); margin: 22px 0 8px; }
+.prose-ai h3        { font-size: 1.04em; font-weight: 600; color: var(--fg); margin: 18px 0 6px; }
+.prose-ai h4,.prose-ai h5,.prose-ai h6 { font-weight: 600; color: var(--fg-2); margin: 14px 0 4px; }
 .prose-ai ul        { list-style: none; padding-left: 0; margin-bottom: 14px; }
 .prose-ai ul > li   { position: relative; padding-left: 18px; margin-bottom: 4px; }
-.prose-ai ul > li::before { content: ''; position: absolute; left: 3px; top: 0.66em; width: 6px; height: 6px; background: var(--g); opacity: 0.7; }
-.prose-ai ol        { padding-left: 22px; margin-bottom: 14px; }
-.prose-ai ol > li   { margin-bottom: 4px; }
-.prose-ai ol > li::marker { color: var(--g); font-family: 'Special Elite', monospace; }
+.prose-ai ul > li::before { content: ''; position: absolute; left: 3px; top: 0.62em; width: 4px; height: 4px; border-radius: 50%; background: var(--fg-3); }
+.prose-ai ol        { padding-left: 24px; margin-bottom: 14px; }
+.prose-ai ol > li   { margin-bottom: 4px; padding-left: 2px; }
+.prose-ai ol > li::marker { color: var(--fg-3); font-family: var(--font-mono); font-size: 0.85em; }
 .prose-ai li > ul,.prose-ai li > ol { margin-top: 4px; margin-bottom: 0; }
 .prose-ai blockquote {
-  border-left: 3px double var(--fg-3);
-  padding: 4px 0 4px 14px;
+  border-left: 2px solid var(--g);
+  padding: 2px 0 2px 14px;
   color: var(--fg-2);
   margin: 14px 0;
-  font-style: italic;
-  font-family: 'IM Fell English', Georgia, serif;
 }
-.prose-ai hr { border: none; border-top: 3px double var(--bd-3); margin: 20px 0; }
-.prose-ai a  { color: var(--g-text); text-decoration: underline; text-underline-offset: 2px; }
-.prose-ai a:hover { opacity: 0.75; }
-.prose-ai strong { font-weight: 700; color: var(--fg); }
+.prose-ai hr { border: none; border-top: 1px solid var(--bd-2); margin: 22px 0; }
+.prose-ai a  { color: var(--g-text); text-decoration: underline; text-decoration-color: var(--g-bd); text-underline-offset: 3px; }
+.prose-ai a:hover { text-decoration-color: var(--g); }
+.prose-ai strong { font-weight: 600; color: var(--fg); }
 .prose-ai em { color: var(--fg-2); }
 .prose-ai code:not(pre code) {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.8em;
+  font-family: var(--font-mono);
+  font-size: 0.84em;
   background: var(--bg-2);
-  border: 1px solid var(--bd-2);
+  border: 1px solid var(--bd);
   padding: 1px 5px;
-  border-radius: 0;
-  color: var(--g-text);
+  border-radius: var(--r-xs);
+  color: var(--fg);
 }
-.prose-ai table { display: block; width: 100%; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.9em; margin: 14px 0; }
-.prose-ai th    { padding: 8px 12px; text-align: left; font-weight: 700; color: var(--fg); font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 2px solid var(--fg); font-family: 'Old Standard TT', serif; }
-.prose-ai td    { padding: 8px 12px; border-bottom: 1px solid var(--bd); color: var(--fg); }
+.prose-ai table { display: block; width: 100%; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.9em; margin: 14px 0; border: 1px solid var(--bd-2); }
+.prose-ai th    { padding: 8px 12px; text-align: left; font-weight: 500; color: var(--fg-3); font-family: var(--font-mono); font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid var(--bd-2); background: var(--bg-1); }
+.prose-ai td    { padding: 8px 12px; border-bottom: 1px solid var(--bd); color: var(--fg); font-variant-numeric: tabular-nums; }
 .prose-ai tbody tr:last-child td { border-bottom: none; }
 .prose-ai tbody tr:hover { background: var(--g-dim); }
 
-/* ─── Code block — a "photogravure plate": dark ink inset ───── */
+/* ─── Code block ────────────────────────────────────────────── */
 .codeblock {
-  background: #1c1812;
-  border: 1px solid var(--fg-3);
-  border-radius: 0;
+  background: #0a0c0d;
+  border: 1px solid var(--bd-2);
+  border-radius: var(--r);
   overflow: hidden;
   margin: 16px 0;
-  font-family: 'JetBrains Mono', monospace;
-  box-shadow: var(--sh);
+  font-family: var(--font-mono);
 }
 .codeblock-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 14px;
-  border-bottom: 1px solid rgba(233,223,200,0.16);
-  background: rgba(233,223,200,0.04);
+  padding: 7px 12px;
+  border-bottom: 1px solid rgba(241,241,236,0.08);
+  background: rgba(241,241,236,0.025);
 }
 .codeblock-lang {
-  font-size: 11px;
-  color: #9c8f71;
+  font-size: 10.5px;
+  color: #92999c;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-family: 'Special Elite', 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
 }
 .codeblock-copy {
   display: flex; align-items: center; gap: 5px;
-  font-size: 11px; color: #9c8f71;
+  font-size: 11px; color: #92999c;
   background: none; border: none; cursor: pointer;
-  padding: 3px 7px; border-radius: 0;
-  transition: color .15s, background .15s;
-  font-family: 'JetBrains Mono', monospace;
+  padding: 3px 7px; border-radius: var(--r-xs);
+  transition: color .16s, background .16s;
+  font-family: var(--font-mono);
 }
-.codeblock-copy:hover { color: #e9dfc8; background: rgba(233,223,200,0.08); }
-.codeblock-copy.copied { color: #c4594a; }
-.codeblock pre { overflow-x: auto; padding: 16px; margin: 0; font-size: 13px; line-height: 1.65; white-space: pre; color: #e9dfc8; }
+.codeblock-copy:hover { color: #f1f1ec; background: rgba(241,241,236,0.06); }
+.codeblock-copy.copied { color: #b7d8cd; }
+.codeblock pre { overflow-x: auto; padding: 14px 16px; margin: 0; font-size: 12.8px; line-height: 1.65; white-space: pre; color: #e6e7e2; }
 .hljs { background: transparent !important; padding: 0 !important; }
 
-/* Mermaid diagrams render inside the same "plate" frame as code blocks. */
 .mermaid-diagram { display: flex; justify-content: center; padding: 16px; background: var(--bg); overflow-x: auto; }
 .mermaid-diagram svg { max-width: 100%; height: auto; }
-.mermaid-loading { font-size: 12px; color: var(--fg-3); font-family: 'JetBrains Mono', monospace; }
+.mermaid-loading { font-size: 12px; color: var(--fg-3); font-family: var(--font-mono); }
 
 /* ─── Chakor logo mark ───────────────────────────────────────── */
 .chakor-mark { filter: none; }
@@ -313,180 +299,154 @@ html.dark body::before { mix-blend-mode: screen; opacity: 0.35; }
 
 /* ─── Sidebar fade ───────────────────────────────────────────── */
 .conv-fade {
-  mask-image: linear-gradient(to bottom, transparent 0, black 16px, black calc(100% - 16px), transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 16px, black calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, black 12px, black calc(100% - 12px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 12px, black calc(100% - 12px), transparent 100%);
 }
 
-/* ─── Toggle — square press switch ───────────────────────────── */
+/* ─── Toggle ─────────────────────────────────────────────────── */
 .toggle {
-  width: 36px; height: 20px; border-radius: 0;
-  background: var(--bg-2); border: 1px solid var(--bd-3);
-  position: relative; cursor: pointer; transition: background .2s, border-color .2s; flex-shrink: 0;
+  width: 34px; height: 18px; border-radius: 999px;
+  background: var(--bg-3); border: 1px solid var(--bd-2);
+  position: relative; cursor: pointer; transition: background .18s, border-color .18s; flex-shrink: 0;
 }
 .toggle.on     { background: var(--g); border-color: var(--g); }
-.toggle-knob   { width: 14px; height: 14px; border-radius: 0; background: var(--fg-3); position: absolute; top: 2px; left: 2px; transition: transform .2s, background .2s; }
-.toggle.on .toggle-knob { transform: translateX(16px); background: #f3ead9; }
+.toggle-knob   { width: 12px; height: 12px; border-radius: 50%; background: var(--fg-3); position: absolute; top: 2px; left: 2px; transition: transform .18s, background .18s; }
+.toggle.on .toggle-knob { transform: translateX(16px); background: var(--bg); }
 
 /* ─── Status dot ─────────────────────────────────────────────── */
 .status-dot {
   width: 6px; height: 6px; border-radius: 50%;
-  background: var(--g);
-  animation: statusPulse 2.5s ease-in-out infinite;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent);
 }
-@keyframes statusPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
 
 /* ─── Animations ─────────────────────────────────────────────── */
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
-@keyframes scaleIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
-@keyframes msgIn   { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes dotB    { 0%,100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
-@keyframes glow { 0%,100% { opacity: 1; } 50% { opacity: 0.8; } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
+@keyframes msgIn   { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes dotB    { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
 @keyframes shimmer {
   0%   { background-position: 200% center; }
   100% { background-position: -200% center; }
 }
-@keyframes heroGlow {
-  0%   { opacity: 0.6; }
-  100% { opacity: 1; }
-}
-@keyframes gridFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scanLine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 
-.anim-fade-up  { animation: fadeUp .35s cubic-bezier(.16,1,.3,1) both; }
+.anim-fade-up  { animation: fadeUp .6s cubic-bezier(.16,1,.3,1) both; }
 .anim-fade-in  { animation: fadeIn .2s ease both; }
 .anim-scale-in { animation: scaleIn .18s cubic-bezier(.16,1,.3,1) both; }
 .anim-msg-in   { animation: msgIn .2s cubic-bezier(.16,1,.3,1) both; }
 
 /* ─── Skeleton ───────────────────────────────────────────────── */
-@keyframes skeletonPulse { 0%,100% { opacity: .3; } 50% { opacity: .55; } }
-.skel { background: var(--bg-2); border-radius: 0; animation: skeletonPulse 1.8s ease infinite; }
+@keyframes skeletonPulse { 0%,100% { opacity: .35; } 50% { opacity: .6; } }
+.skel { background: var(--bg-2); border-radius: var(--r-xs); animation: skeletonPulse 1.8s ease infinite; }
 
 /* ─── Typing dots ────────────────────────────────────────────── */
-.dot { width: 5px; height: 5px; border-radius: 50%; background: var(--bg-4); display: inline-block; }
-.dot-1 { animation: dotB 1.4s ease-in-out infinite; }
-.dot-2 { animation: dotB 1.4s ease-in-out .18s infinite; }
-.dot-3 { animation: dotB 1.4s ease-in-out .36s infinite; }
+.dot { width: 4px; height: 4px; border-radius: 50%; background: var(--fg-3); display: inline-block; }
+.dot-1 { animation: dotB 1.2s ease-in-out infinite; }
+.dot-2 { animation: dotB 1.2s ease-in-out .15s infinite; }
+.dot-3 { animation: dotB 1.2s ease-in-out .3s infinite; }
 
-/* ─── Marketing page background ─────────────────────────────── */
-.mkt-bg {
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(ellipse 70% 70% at 0% 110%, rgba(166,58,46,0.06) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 50% at 100% -10%, rgba(34,29,21,0.05) 0%, transparent 55%);
-  animation: heroGlow 6s ease-in-out infinite alternate;
-}
-html.dark .mkt-bg {
-  background:
-    radial-gradient(ellipse 70% 70% at 0% 110%, rgba(196,89,74,0.08) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 50% at 100% -10%, rgba(233,223,200,0.04) 0%, transparent 55%);
-}
+/* ─── Marketing background: a hairline grid, no glows ───────── */
+.mkt-bg { position: absolute; inset: 0; background: var(--bg); }
 .mkt-grid {
   position: absolute; inset: 0;
-  background-image: radial-gradient(circle, var(--bd-2) 1px, transparent 1px);
-  background-size: 30px 30px;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);
   pointer-events: none;
 }
 
-/* ─── Text shimmer ───────────────────────────────────────────── */
-.text-shimmer {
-  background: linear-gradient(90deg, var(--g) 0%, var(--g-text) 40%, var(--g) 70%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: shimmer 4s linear infinite;
-}
+.text-shimmer { color: var(--g-text); }
 
 /* ─── Feature list ───────────────────────────────────────────── */
 .feat-row {
-  display: flex; align-items: flex-start; gap: 12px;
-  padding: 14px 0;
+  display: grid; grid-template-columns: 34px 1fr; align-items: baseline;
+  padding: 13px 0;
+  border-top: 1px solid var(--bd);
 }
-.feat-row + .feat-row { border-top: 1px solid var(--bd); }
+.feat-row:last-child { border-bottom: 1px solid var(--bd); }
 .feat-icon {
-  width: 20px; height: 20px; border-radius: 0;
-  border: 1px solid var(--g-bd); background: var(--g-dim);
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0; margin-top: 1px;
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-4);
+  letter-spacing: 0.06em;
 }
+.feat-icon svg { display: none; }
 
 /* ─── Stat block ─────────────────────────────────────────────── */
 .stat-block {
-  flex: 1; padding: 16px;
-  border: 1px solid var(--bd-2);
-  background: var(--bg-1);
-  border-radius: 0;
-  text-align: center;
+  flex: 1; padding: 14px 16px;
+  border-left: 1px solid var(--bd-2);
+  background: transparent;
+  text-align: left;
 }
+.stat-block:first-child { border-left: none; padding-left: 0; }
 
-/* ─── Input base ─────────────────────────────────────────────── */
+/* ─── Input ──────────────────────────────────────────────────── */
 .inp {
   width: 100%;
-  background: var(--bg-1);
+  background: var(--bg);
   border: 1px solid var(--bd-2);
-  border-radius: 0;
+  border-radius: var(--r);
   color: var(--fg);
-  font-family: 'Newsreader', Georgia, serif;
-  font-size: 15px;
-  padding: 11px 14px;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  padding: 10px 12px;
   outline: none;
-  transition: border-color .15s, box-shadow .15s;
+  transition: border-color .16s, box-shadow .16s;
 }
-.inp::placeholder { color: var(--fg-4); font-style: italic; }
-.inp:focus { border-color: var(--fg-3); box-shadow: inset 0 -2px 0 var(--g); }
+.inp::placeholder { color: var(--fg-4); }
+.inp:hover { border-color: var(--bd-3); }
+.inp:focus { border-color: var(--g); box-shadow: 0 0 0 3px var(--g-dim); }
 
-/* ─── Button — primary (ink block, typewriter label) ────────── */
+/* ─── Buttons ────────────────────────────────────────────────── */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  padding: 11px 20px;
-  border-radius: 0;
-  font-family: 'Special Elite', 'JetBrains Mono', monospace;
-  font-size: 12.5px; font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 14px; font-weight: 500;
+  letter-spacing: -0.005em;
   cursor: pointer; border: none; text-decoration: none;
-  transition: all .15s;
+  transition: background .18s, color .18s, border-color .18s, opacity .18s;
   white-space: nowrap;
 }
-.btn-green {
-  background: var(--fg);
-  color: var(--bg);
-  box-shadow: 2px 2px 0 var(--bd-3);
-}
-.btn-green:hover { background: var(--g); color: #f3ead9; }
-.btn-green:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--bd-3); }
-.btn-green:disabled { opacity: .4; cursor: not-allowed; }
+.btn-green { background: var(--fg); color: var(--bg); }
+.btn-green:hover { opacity: .88; }
+.btn-green:active { opacity: .8; }
+.btn-green:disabled { opacity: .35; cursor: not-allowed; }
 .btn-outline {
   background: transparent;
-  color: var(--fg-2);
+  color: var(--fg);
   border: 1px solid var(--bd-3);
 }
-.btn-outline:hover { background: var(--bg-2); border-color: var(--fg-3); color: var(--fg); }
+.btn-outline:hover { background: var(--bg-2); border-color: var(--fg-4); }
 .btn-ghost-sm {
   background: transparent; border: none;
   color: var(--fg-3); padding: 6px 8px;
-  border-radius: 0; font-family: 'Special Elite', monospace; font-size: 12px;
-  letter-spacing: 0.08em; text-transform: uppercase;
-  cursor: pointer; transition: background .12s, color .12s;
-  display: inline-flex; align-items: center; gap: 5px;
+  border-radius: var(--r); font-family: var(--font-sans); font-size: 12.5px;
+  cursor: pointer; transition: background .16s, color .16s;
+  display: inline-flex; align-items: center; gap: 6px;
 }
-.btn-ghost-sm:hover { background: var(--bg-3); color: var(--fg); }
+.btn-ghost-sm:hover { background: var(--bg-2); color: var(--fg); }
 
 /* ─── Toast ──────────────────────────────────────────────────── */
-@keyframes toastIn { from { opacity: 0; transform: translateX(110%); } to { opacity: 1; transform: translateX(0); } }
-.toast { animation: toastIn .25s cubic-bezier(.16,1,.3,1) both; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.toast { animation: toastIn .22s cubic-bezier(.16,1,.3,1) both; }
 
-/* ─── Conversation item — an index entry ─────────────────────── */
+/* ─── Conversation row: line-led active state ───────────────── */
 .conv-item {
   display: flex; align-items: center; gap: 6px;
-  margin: 0; padding: 8px 12px;
+  margin: 0; padding: 7px 12px;
   border-radius: 0;
   border-left: 2px solid transparent;
   cursor: pointer; position: relative;
-  transition: background .12s, border-color .12s;
+  transition: background .16s, border-color .16s;
 }
 .conv-item:hover { background: var(--bg-2); }
 .conv-item.active {
@@ -497,37 +457,29 @@ html.dark .mkt-bg {
 /* ─── Source card ────────────────────────────────────────────── */
 .src {
   background: var(--bg-1); border: 1px solid var(--bd-2);
-  border-radius: 0; flex-shrink: 0; display: block;
-  text-decoration: none; transition: border-color .12s, background .12s;
+  border-radius: var(--r); flex-shrink: 0; display: block;
+  text-decoration: none; transition: border-color .16s, background .16s;
 }
-.src:hover { border-color: var(--fg-3); background: var(--bg-2); }
+.src:hover { border-color: var(--bd-3); background: var(--bg-2); }
 
-/* ─── Admin table row ────────────────────────────────────────── */
-.arow { transition: background .1s; }
+.arow { transition: background .12s; }
 .arow:hover { background: var(--g-dim); }
 
 /* ─── Modal ──────────────────────────────────────────────────── */
-@keyframes modalIn { from { opacity: 0; transform: scale(.97) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 .modal { animation: modalIn .2s cubic-bezier(.16,1,.3,1) both; }
 
-/* ─── Responsive ─────────────────────────────────────────────── */
-/* On phones, hide the marketing column on the auth pages and show only
-   the form. The class is applied in LoginForm/RegisterForm. */
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .mkt-left { display: none !important; }
 }
 
-/* ─── Shared spinner + keyboard reveal for hover-only action rows ─ */
 @keyframes spin { to { transform: rotate(360deg); } }
-.msg-actions { opacity: 0; transition: opacity .15s; }
+.msg-actions { opacity: 0; transition: opacity .16s; }
 .msg-actions:focus-within { opacity: 1; }
-/* Reveal on parent hover too — hovering the invisible row itself was the only
-   mouse path before. Touch devices have no hover: always show the actions. */
 .msg:hover .msg-actions,
 .conv-item:hover .msg-actions { opacity: 1; }
 @media (hover: none) { .msg-actions { opacity: 1; } }
 
-/* ─── Screen-reader only ───────────────────────────────────────── */
 .sr-only {
   position: absolute; width: 1px; height: 1px;
   padding: 0; margin: -1px; overflow: hidden;
@@ -538,16 +490,15 @@ html.dark .mkt-bg {
 .scroll-pill {
   position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
   z-index: 10; display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 14px; border-radius: 999px;
+  padding: 6px 12px; border-radius: 999px;
   background: var(--bg-2); border: 1px solid var(--bd-2);
   box-shadow: var(--sh-lg); color: var(--fg-2);
-  font-family: 'Special Elite', 'JetBrains Mono', monospace;
-  font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase;
-  cursor: pointer; transition: background .12s, color .12s;
+  font-family: var(--font-mono);
+  font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+  cursor: pointer; transition: background .16s, color .16s;
 }
 .scroll-pill:hover { background: var(--bg-3); color: var(--fg); }
 
-/* ─── Reduced motion: no entrance animations, spinners, or pulses ── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -560,45 +511,42 @@ html.dark .mkt-bg {
 /* ─── Version badge ──────────────────────────────────────────── */
 .version-badge {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 12px 5px 8px;
-  border: 1px solid var(--g-bd);
-  background: var(--g-dim);
-  border-radius: 0;
-  font-size: 11px; font-weight: 400;
-  letter-spacing: 0.1em;
+  padding: 4px 10px 4px 8px;
+  border: 1px solid var(--bd-2);
+  background: transparent;
+  border-radius: 999px;
+  font-size: 10.5px; font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--g-text);
-  font-family: 'Special Elite', 'JetBrains Mono', monospace;
+  color: var(--fg-3);
+  font-family: var(--font-mono);
 }
 
-/* ─── Agent dispatch log (the "wire desk") ───────────────────── */
-/* STATUS: dateline. THOUGHT: editorial margin note. TOOL_CALL: numbered
-   dispatch box. TOOL_RESULT: wire report inset. ERROR: errata stamp. */
+/* ─── Agent run log ──────────────────────────────────────────── */
 .wire-status {
-  font-family: 'Special Elite', monospace;
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--fg-3);
 }
 .wire-thought {
-  font-family: 'IM Fell English', Georgia, serif;
-  font-style: italic;
   color: var(--fg-2);
-  border-left: 3px double var(--fg-3);
+  border-left: 1px solid var(--bd-3);
   padding-left: 12px;
 }
 .wire-dispatch {
-  border: 1px solid var(--bd-3);
+  border: 1px solid var(--bd-2);
   background: var(--bg-1);
+  border-radius: var(--r);
 }
 .wire-dispatch-head {
   display: flex; align-items: center; justify-content: space-between;
-  border-bottom: 3px double var(--bd-3);
+  border-bottom: 1px solid var(--bd-2);
   padding: 6px 12px;
-  font-family: 'Special Elite', monospace;
-  font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
-  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--fg-2);
 }
 .wire-report {
   background: var(--bg-2);
@@ -606,7 +554,8 @@ html.dark .mkt-bg {
   font-size: 0.92em;
 }
 .wire-errata {
-  border: 2px solid var(--err);
-  background: var(--g-dim);
+  border: 1px solid var(--err);
+  background: color-mix(in srgb, var(--err) 8%, transparent);
   color: var(--err);
+  border-radius: var(--r);
 }

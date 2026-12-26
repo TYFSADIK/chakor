@@ -279,7 +279,7 @@ class LlamaSupervisor {
       if (next !== null) {
         this.nglOverride = next;
         this.lastError =
-          `${detail} — GPU out of memory; retrying with ` +
+          `${detail}: GPU out of memory; retrying with ` +
           `${next} GPU layer${next === 1 ? '' : 's'} (the rest stays in RAM).`;
         setTimeout(() => { if (this.enabled && this.owns && !this.crashed && !this.child) void this.launch(); }, 1000);
         return;
@@ -319,14 +319,14 @@ class LlamaSupervisor {
       const name = this.model ? this.model.split('/').pop() : 'the model';
       const why: Record<FailureKind, string> = {
         unknown_arch:
-          `This llama.cpp build can't run ${name} — it reports an unknown model architecture. ` +
+          `This llama.cpp build can't run ${name}; it reports an unknown model architecture. ` +
           'The file may be too new for this build or not a chat model at all ' +
           '(e.g. a speculative-decoding drafter). Update llama.cpp or pick a different model.',
         out_of_memory:
           `${name} is too large for this machine's memory. ` +
           'Pick a smaller model in Settings, or switch to Ollama or LM Studio.',
         corrupt_model:
-          `${name} looks corrupt or truncated — llama-server rejected the file itself. ` +
+          `${name} looks corrupt or truncated; llama-server rejected the file itself. ` +
           'Delete it and download it again (a re-download now verifies size and checksum).',
         spawn_error:
           'llama-server failed to start at all. Check that the binary exists and is executable.',

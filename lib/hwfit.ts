@@ -99,11 +99,11 @@ export function fitModel(sizeBytes: number, hw: Hardware, ctx = 4096): ModelFit 
   } else if (needed <= ceiling) {
     level = 'tight';
     reason = place === 'gpu'
-      ? `Too big for ${round1(comfortable)} GB VRAM — runs partly on CPU, slower`
+      ? `Too big for ${round1(comfortable)} GB VRAM: runs partly on CPU, slower`
       : `Tight: ~${needed} GB of ${round1(ceiling)} GB, close to the limit`;
   } else {
     level = 'too_big';
-    reason = `Needs ~${needed} GB but this machine has ${round1(ceiling)} GB — it will run out of memory`;
+    reason = `Needs ~${needed} GB but this machine has ${round1(ceiling)} GB; it will run out of memory`;
   }
 
   return {

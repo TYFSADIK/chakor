@@ -18,6 +18,7 @@ import {
   runTool,
   type WorkspaceContext,
 } from "./workspace-tools";
+import { cleanDashes } from "./dash-filter";
 
 export interface AgentOptions {
   workspaceDir: string;
@@ -29,6 +30,8 @@ export interface AgentOptions {
   ) => AsyncIterable<string>;
   maxIterations?: number;
   systemPrompt?: string;
+  /** Earlier turns, so "now add a chart" and "continue" make sense. */
+  history?: Array<{ role: "user" | "assistant"; content: string }>;
 }
 
 export type AgentEvent =
@@ -63,6 +66,12 @@ Rules:
 <thought>I need to make a text file.</thought>
 <tool><name>write_file</name><argument>{"path":"notes.txt","content":"hello"}</argument></tool>
 
+- Plan first: work out which steps the task needs, then do them one at a time.
+- If the user asks a question about existing files, read them and answer. Never change or recreate a file unless asked.
+- If a tool fails, read the error, fix the cause and try again. Never repeat the identical call.
+- Only say a file exists if a tool result showed it. Only state results you saw in tool output.
+- Write real, complete content in documents. No placeholders or filler.
+- Never use em dashes or en dashes in answers or documents. Use a period, comma or colon.
 - When the task is fully done, reply with the final answer in plain text and NO tool calls.
 - Keep each reply focused: at most 3 tool calls per step.`;
 
@@ -200,6 +209,26 @@ function buildObservation(result: unknown, tool: ToolName): string {
   return cap(JSON.stringify(result));
 }
 
+/** Tools that only gather information, so they never complete a task alone. */
+const READ_ONLY = new Set<ToolName>(["read_file", "list_files", "web_search"]);
+
+/** One line per finished step, for the completion check. */
+function describeStep(call: ToolCall, result: unknown): string {
+  const a = (call.arguments ?? {}) as Record<string, unknown>;
+  const r = (result ?? {}) as { stdout?: string; files?: Array<{ name: string }> };
+  const list = (v: unknown, key: string) =>
+    Array.isArray(v) ? v.map((x) => String((x as Record<string, unknown>)?.[key] ?? "")).filter(Boolean).join("; ").slice(0, 300) : "";
+  switch (call.tool) {
+    case "generate_docx": return `Created Word document ${a.filename} with sections: ${list(a.sections, "heading")}`;
+    case "generate_pptx": return `Created PowerPoint ${a.filename} with slides: ${list(a.slides, "title")}`;
+    case "write_file": return `Wrote file ${a.path}, starting: ${String(a.content ?? "").slice(0, 200)}`;
+    case "execute_python":
+      return `Ran Python (${String(a.description ?? "script")}). Output: ${String(r.stdout ?? "").slice(0, 400) || "none"}. ` +
+        `Files: ${(r.files ?? []).map((f) => f.name).join(", ") || "none"}`;
+    default: return `Ran ${call.tool} successfully`;
+  }
+}
+
 export async function* runAgent(
   options: AgentOptions,
   userQuery: string
@@ -210,6 +239,7 @@ export async function* runAgent(
     dispatch,
     maxIterations = 15,
     systemPrompt = DEFAULT_SYSTEM,
+    history = [],
   } = options;
 
   yield { type: "status", message: "Agent started" };
@@ -218,10 +248,56 @@ export async function* runAgent(
 
   const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
     { role: "system", content: systemPrompt },
+    ...history,
     { role: "user", content: userQuery },
   ];
 
+  // Calls that already worked. Small models often miss that a step succeeded
+  // and redo it until the step limit, so identical repeats are never re-run.
+  const done = new Set<string>();
+  let repeats = 0;
+  let finished = false;
+  let malformed = 0;
+  let checked = 0;
+  const steps: string[] = [];
+
+  /**
+   * Ask with a clean slate whether the job is done. Inside its own long
+   * transcript a small model keeps polishing; shown just the request and the
+   * results, it judges this well.
+   */
+  const looksFinished = async (): Promise<boolean> => {
+    let reply = "";
+    try {
+      for await (const chunk of dispatch(
+        [
+          { role: "system", content: "You check whether a task is complete. Reply with one word: DONE or MISSING." },
+          {
+            role: "user",
+            content: `The user asked:\n${userQuery.slice(0, 2000)}\n\nCompleted so far:\n${steps.map((x) => `- ${x}`).join("\n")}\n\n` +
+              `Does this cover everything the user asked for? Reply DONE if yes, or MISSING if a requested item does not exist yet.`,
+          },
+        ],
+        model,
+        { temperature: 0 },
+      )) {
+        reply += chunk;
+        if (reply.length > 40) break;
+      }
+    } catch { return false; }
+    return /^\W*done\b/i.test(reply);
+  };
+
   for (let step = 0; step < maxIterations; step++) {
+    // Finished, or going in circles: take the next reply as the answer.
+    const wrapUp = finished || repeats >= 2;
+    if (wrapUp) {
+      messages.push({
+        role: "user",
+        content: "[System] The work is finished. No more tool calls. Write the final answer to the user now, in plain text. Say what was done, name any files you made, and include any result they asked for. If something did not work, say that plainly.",
+      });
+    }
+
     yield { type: "status", message: `Thinking (step ${step + 1} of ${maxIterations})` };
 
     let fullReply = "";
@@ -240,12 +316,12 @@ export async function* runAgent(
 
     const thoughtMatch = fullReply.match(/<thought>([\s\S]*?)<\/thought>/);
     if (thoughtMatch) {
-      yield { type: "thought", content: thoughtMatch[1].trim() };
+      yield { type: "thought", content: cleanDashes(thoughtMatch[1].trim()) };
     }
 
     const toolCalls = parseToolCalls(fullReply);
 
-    if (toolCalls.length === 0) {
+    if (toolCalls.length === 0 || wrapUp) {
       // Plain text with no tool calls means the agent is done. Strip any
       // markup the model left behind so the user only sees the answer.
       const answer = fullReply
@@ -253,7 +329,7 @@ export async function* runAgent(
         .replace(/<tool>[\s\S]*?<\/tool>/g, "")
         .replace(/<tool>[\s\S]*?<\/argument>/g, "")
         .trim();
-      yield { type: "final_answer", content: answer };
+      yield { type: "final_answer", content: cleanDashes(answer) || "Done. The files are in the workspace panel." };
       return;
     }
 
@@ -263,6 +339,7 @@ export async function* runAgent(
       // retries instead of assuming success.
       if (call.arguments && typeof call.arguments === 'object' && '__malformed' in (call.arguments as Record<string, unknown>)) {
         const marker = call.arguments as { __malformed: string; __error?: string };
+        if (++malformed >= 3) repeats = 2; // it can't produce this call; stop burning steps
         yield { type: 'error', message: `The ${call.tool} call had invalid JSON; asking the agent to retry.` };
         if (!replied) { messages.push({ role: 'assistant', content: fullReply }); replied = true; }
         messages.push({
@@ -276,8 +353,6 @@ export async function* runAgent(
         continue;
       }
 
-      yield { type: "tool_call", tool: call.tool, arguments: call.arguments };
-
       if (!TOOLS[call.tool]) {
         yield { type: "error", message: `Unknown tool: ${call.tool}` };
         if (!replied) { messages.push({ role: "assistant", content: fullReply }); replied = true; }
@@ -285,10 +360,29 @@ export async function* runAgent(
         continue;
       }
 
+      // Rebuilding the same document with reworded text is still a repeat.
+      const key = call.tool.startsWith("generate_")
+        ? `${call.tool}:${String((call.arguments as { filename?: unknown } | null)?.filename)}`
+        : `${call.tool}:${JSON.stringify(call.arguments)}`;
+      if (done.has(key)) {
+        repeats++;
+        if (!replied) { messages.push({ role: "assistant", content: fullReply }); replied = true; }
+        messages.push({
+          role: "user",
+          content: `[Observation] You already made this with ${call.tool} and it SUCCEEDED, so it was not run again. ` +
+            `If the task is complete, reply with the final answer in plain text and no tool calls. Otherwise do the next step.`,
+        });
+        continue;
+      }
+      yield { type: "tool_call", tool: call.tool, arguments: call.arguments };
+
       const start = Date.now();
       let result: unknown;
       try {
-        result = await runTool(call.tool, call.arguments, ctx);
+        const args = call.tool === "generate_docx" || call.tool === "generate_pptx"
+          ? cleanDashes(call.arguments)
+          : call.arguments;
+        result = await runTool(call.tool, args, ctx);
       } catch (e) {
         result = { error: e instanceof Error ? e.message : String(e) };
       }
@@ -302,9 +396,20 @@ export async function* runAgent(
       // so turn it into an explicit retry instruction, like the malformed-JSON
       // path above.
       const toolError =
-        result && typeof result === "object" && "error" in (result as Record<string, unknown>)
+        result && typeof result === "object" && (result as Record<string, unknown>).error // the key is always present; only a value means failure
           ? String((result as Record<string, unknown>).error).slice(0, 300)
           : null;
+
+      const exitCode = (result as { returncode?: number } | null)?.returncode;
+      const worked = !toolError && !exitCode;
+      if (worked) {
+        // Reads can change after a write, so only the latest state counts.
+        if (call.tool === "write_file" || call.tool === "execute_python" || call.tool.startsWith("generate_")) {
+          for (const k of done) if (k.startsWith("read_file:") || k.startsWith("list_files:")) done.delete(k);
+        }
+        done.add(key);
+        if (!READ_ONLY.has(call.tool)) steps.push(describeStep(call, result));
+      }
 
       if (!replied) {
         messages.push({ role: "assistant", content: fullReply });
@@ -316,8 +421,13 @@ export async function* runAgent(
           ? `[Observation] Your ${call.tool} call FAILED and nothing was created or run. ` +
             `Error: ${toolError}. Emit the same tool call again with corrected arguments: ` +
             `every required field from the tool description must be present.`
-          : `[Observation from ${call.tool}]\n${buildObservation(result, call.tool)}`,
+          : `[Observation from ${call.tool}] ${worked ? "SUCCESS" : "FAILED, fix the cause"}.\n${buildObservation(result, call.tool)}\n` +
+            (worked ? "If that completes the task, reply with the final answer now, with no tool calls. Otherwise do the next step." : ""),
       });
+    }
+    if (steps.length > checked) {
+      checked = steps.length;
+      finished = await looksFinished();
     }
   }
 

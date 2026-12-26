@@ -44,10 +44,10 @@ export interface HfFile {
 // Name heuristics only: llama-server has no flag to enumerate the architectures
 // a build supports, so we can't verify against the installed binary.
 const NOT_RUNNABLE: Array<[RegExp, string]> = [
-  [/dflash/i, "A speculative-decoding drafter — llama.cpp can't run it as a chat model."],
+  [/dflash/i, "A speculative-decoding drafter; llama.cpp can't run it as a chat model."],
   [/draft/i, 'A speculative-decoding draft model, not a standalone chat model.'],
-  [/embed/i, "An embedding model — it turns text into vectors, it doesn't chat."],
-  [/rerank/i, "A reranker — it scores documents, it doesn't chat."],
+  [/embed/i, "An embedding model; it turns text into vectors, it doesn't chat."],
+  [/rerank/i, "A reranker; it scores documents, it doesn't chat."],
   [/vocab|tokenizer/i, 'A tokenizer/vocabulary file, not a model.'],
 ];
 const MMPROJ_RE = /mmproj/i;

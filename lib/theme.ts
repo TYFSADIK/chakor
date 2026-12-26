@@ -3,9 +3,10 @@
 // before paint by a tiny inline script in app/layout.tsx (kept in sync with this).
 
 export const STORAGE_KEY = 'chakor-accent';
-export const DEFAULT_ACCENT = '#22c55e';
+export const DEFAULT_ACCENT = '#b7d8cd';
 
 export const ACCENTS: { name: string; hex: string }[] = [
+  { name: 'Signal', hex: '#b7d8cd' },
   { name: 'Activist green', hex: '#22c55e' },
   { name: 'Ember', hex: '#f97316' },
   { name: 'Ocean', hex: '#3b82f6' },
@@ -13,7 +14,6 @@ export const ACCENTS: { name: string; hex: string }[] = [
   { name: 'Rose', hex: '#f43f5e' },
   { name: 'Cyan', hex: '#06b6d4' },
   { name: 'Gold', hex: '#eab308' },
-  { name: 'Slate', hex: '#64748b' },
 ];
 
 function norm(hex: string): string | null {

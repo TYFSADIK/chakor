@@ -10,8 +10,8 @@ type Note = {
   pinned: number; archived: number; items?: Item[]; created_at: number; updated_at: number;
 };
 
-/* Index-card stocks. Tints derive from the edition inks so both the
-   morning and midnight editions stay legible. Keys are stored in the
+/* Index-card stocks. Tints derive from the theme inks so both
+   light and dark mode stay legible. Keys are stored in the
    database, so they must not change. */
 const tint = (v: string, pct: number) => `color-mix(in srgb, ${v} ${pct}%, transparent)`;
 const COLORS = [
@@ -124,7 +124,7 @@ export default function Notes({ initialNotes }: { initialNotes: Note[] }) {
   const card = (n: Note) => {
     const c = colorOf(n.color);
     return (
-      <div key={n.id} className="note-card" style={{ breakInside: 'avoid', marginBottom: 14, background: c.bg, border: `1px solid ${c.bd}`, borderTop: '3px double var(--fg)', borderRadius: 0, padding: '13px 15px', cursor: 'pointer', position: 'relative', boxShadow: 'var(--sh)' }}
+      <div key={n.id} className="note-card" style={{ breakInside: 'avoid', marginBottom: 14, background: c.bg, border: `1px solid ${c.bd}`, borderTop: '1px solid var(--bd-2)', borderRadius: 0, padding: '13px 15px', cursor: 'pointer', position: 'relative', boxShadow: 'var(--sh)' }}
         onClick={() => openEdit(n)}>
         {n.title && <p className="font-display" style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--fg)', marginBottom: n.body || n.items ? 7 : 0, paddingBottom: n.body || n.items ? 6 : 0, borderBottom: n.body || n.items ? '1px solid var(--bd)' : 'none', wordBreak: 'break-word' }}>{n.title}</p>}
         {n.items
@@ -151,12 +151,12 @@ export default function Notes({ initialNotes }: { initialNotes: Note[] }) {
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--fg)' }}>
       <style>{`.note-card .note-tools{opacity:0;transition:opacity .15s}.note-card:hover .note-tools{opacity:1}@media(hover:none){.note-card .note-tools{opacity:1}}`}</style>
 
-      <header style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 18px', height: 54, borderBottom: '3px double var(--fg)', position: 'sticky', top: 0, background: 'var(--bg)', zIndex: 10 }}>
+      <header style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 18px', height: 54, borderBottom: '1px solid var(--bd-2)', position: 'sticky', top: 0, background: 'var(--bg)', zIndex: 10 }}>
         <Link href="/" className="byline" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' }}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="15 18 9 12 15 6" /></svg>
           Chat
         </Link>
-        <span className="kicker" style={{ fontSize: 13 }}>Notes Desk</span>
+        <span className="kicker" style={{ fontSize: 13 }}>Notes</span>
         <button onClick={() => setShowArchived((s) => !s)} className="btn-ghost-sm" style={{ marginLeft: 'auto', fontSize: 12.5, padding: '6px 10px', color: showArchived ? 'var(--g-text)' : 'var(--fg-3)' }}>
           {showArchived ? 'Active notes' : 'Archived'}
         </button>
@@ -166,8 +166,8 @@ export default function Notes({ initialNotes }: { initialNotes: Note[] }) {
         {err && <p style={{ maxWidth: 560, margin: '0 auto 14px', fontSize: 13, color: 'var(--err)' }}>{err}</p>}
         {/* Composer */}
         {!showArchived && (
-          <div style={{ maxWidth: 560, margin: '0 auto 26px', background: colorOf(cColor).bg, border: `1px solid ${colorOf(cColor).bd}`, borderTop: '3px double var(--fg)', borderRadius: 0, padding: '12px 14px', boxShadow: 'var(--sh)' }}>
-            <input value={cTitle} onChange={(e) => setCTitle(e.target.value)} placeholder="Headline"
+          <div style={{ maxWidth: 560, margin: '0 auto 26px', background: colorOf(cColor).bg, border: `1px solid ${colorOf(cColor).bd}`, borderTop: '1px solid var(--bd-2)', borderRadius: 0, padding: '12px 14px', boxShadow: 'var(--sh)' }}>
+            <input value={cTitle} onChange={(e) => setCTitle(e.target.value)} placeholder="Title"
               className="font-display"
               style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px solid var(--bd)', outline: 'none', color: 'var(--fg)', fontSize: 16, fontWeight: 700, marginBottom: 8, paddingBottom: 6 }} />
             {cChecklist ? (
@@ -227,9 +227,9 @@ export default function Notes({ initialNotes }: { initialNotes: Note[] }) {
       {editing && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.55)' }} onClick={saveEdit} />
-          <div ref={editTrapRef} role="dialog" aria-modal="true" aria-label="Edit note" className="anim-scale-in" style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 540, maxHeight: '85vh', display: 'flex', flexDirection: 'column', background: colorOf(buf.color).bg, border: `1px solid ${colorOf(buf.color).bd}`, borderTop: '3px double var(--fg)', borderRadius: 0, boxShadow: 'var(--sh-lg)' }}>
+          <div ref={editTrapRef} role="dialog" aria-modal="true" aria-label="Edit note" className="anim-scale-in" style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 540, maxHeight: '85vh', display: 'flex', flexDirection: 'column', background: colorOf(buf.color).bg, border: `1px solid ${colorOf(buf.color).bd}`, borderTop: '1px solid var(--bd-2)', borderRadius: 0, boxShadow: 'var(--sh-lg)' }}>
             <div style={{ padding: '16px 18px 10px', overflowY: 'auto' }}>
-              <input value={buf.title} onChange={(e) => setBuf((b) => ({ ...b, title: e.target.value }))} placeholder="Headline"
+              <input value={buf.title} onChange={(e) => setBuf((b) => ({ ...b, title: e.target.value }))} placeholder="Title"
                 className="font-display"
                 style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px solid var(--bd)', outline: 'none', color: 'var(--fg)', fontSize: 18, fontWeight: 700, marginBottom: 10, paddingBottom: 8 }} autoFocus />
               {buf.items ? (

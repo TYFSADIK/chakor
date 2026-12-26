@@ -6,6 +6,7 @@
  * special-use range lists (IPv4 + IPv6), immediately before the fetch, and
  * again on each redirect hop.
  */
+import { decodeEntities } from './searxng';
 import { promises as dns } from 'node:dns';
 import { isIP } from 'node:net';
 
@@ -89,16 +90,23 @@ async function checkHost(hostname: string): Promise<string | null> {
   return null;
 }
 
+const MAX_HTML_BYTES = 1_500_000;
+
 export function stripHtml(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/\s+/g, ' ')
+  return decodeEntities(
+    html
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      // Drop code and the parts of a page that are not its content.
+      .replace(/<(script|style|noscript|svg|template|nav|footer|aside|form|iframe|select)\b[\s\S]*?<\/\1>/gi, ' ')
+      // Keep line structure, so passages can be cut at sensible places.
+      .replace(/<\/(?:p|div|li|h[1-6]|section|article|table|ul|ol|blockquote|pre)>/gi, '\n\n')
+      .replace(/<(?:br|\/tr)\b[^>]*>/gi, '\n')
+      .replace(/<\/t[dh]>/gi, ' | ')
+      .replace(/<[^>]+>/g, ' '),
+  )
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/ ?\n ?/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
 
@@ -165,10 +173,13 @@ export async function fetchPageText(rawUrl: string, maxChars = 6000): Promise<st
     }
     if (!res || !res.ok) return `Fetch failed: HTTP ${res?.status ?? 0}`;
     const ctype = res.headers.get('content-type') ?? '';
-    // Stream with a hard cap (2x maxChars of headroom for HTML stripping)
-    // instead of buffering an arbitrarily large body.
-    const body = await readBodyCapped(res, maxChars * 2);
-    const text = ctype.includes('html') ? stripHtml(body) : body;
+    // Stream with a hard cap instead of buffering an arbitrarily large body.
+    // Markup outweighs text many times over: a tight cap here used to cut
+    // pages off inside their <head>, before any content.
+    const isHtml = ctype.includes('html');
+    if (!isHtml && !/text|json|xml/.test(ctype) && ctype) return 'Fetch failed: not a text page.';
+    const body = await readBodyCapped(res, isHtml ? MAX_HTML_BYTES : maxChars * 4);
+    const text = isHtml ? stripHtml(body) : body;
     return text.slice(0, maxChars) || '(empty page)';
   } catch (e) {
     return `Could not fetch the page: ${e instanceof Error ? e.message : 'error'}`;

@@ -197,3 +197,61 @@ describe('workspace tools', () => {
     }
   }, 40_000);
 });
+
+describe('agent loop', () => {
+  it('tells the model when a document was created (regression: reported as failed)', async () => {
+    const { runAgent } = await import('@/lib/agent-executor');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-loop-'));
+    const seen: string[] = [];
+    let first = true;
+    async function* dispatch(messages: Array<{ content: string }>) {
+      if (messages[0].content.startsWith('You check')) { yield 'MISSING'; return; }
+      seen.push(messages[messages.length - 1].content);
+      yield first
+        ? '<tool><name>generate_docx</name><argument>{"title":"T","sections":[{"heading":"H","body":"**b** x\\n- one"}],"filename":"t.docx"}</argument></tool>'
+        : 'All done.';
+      first = false;
+    }
+    for await (const e of runAgent({ workspaceDir: dir, model: {} as never, dispatch }, 'make t.docx')) void e;
+    expect(seen[1]).toContain('SUCCESS');
+    expect(seen[1]).not.toContain('FAILED');
+    expect(await runTool('read_file', { path: 't.docx' }, { workspaceDir: dir })).toMatchObject({ content: 'T\n\nH\n\nb x\n\none' });
+    fs.writeFileSync(path.join(dir, 'x.bin'), Buffer.from([1, 0, 2]));
+    await expect(runTool('read_file', { path: 'x.bin' }, { workspaceDir: dir })).rejects.toThrow(/binary/);
+    fs.rmSync(dir, { recursive: true });
+  });
+
+  it('wraps up as soon as the completion check says done', async () => {
+    const { runAgent } = await import('@/lib/agent-executor');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-loop-'));
+    async function* dispatch(messages: Array<{ content: string }>) {
+      if (messages[0].content.startsWith('You check')) { yield 'DONE'; return; }
+      yield messages[messages.length - 1].content.startsWith('[System]')
+        ? 'Saved a.txt.'
+        : '<tool><name>write_file</name><argument>{"path":"a.txt","content":"hi"}</argument></tool>';
+    }
+    const events = [];
+    for await (const e of runAgent({ workspaceDir: dir, model: {} as never, dispatch }, 'make a file')) events.push(e);
+    expect(events.filter((e) => e.type === 'tool_call')).toHaveLength(1);
+    expect(events.at(-1)).toEqual({ type: 'final_answer', content: 'Saved a.txt.' });
+    fs.rmSync(dir, { recursive: true });
+  });
+
+  it('does not redo a finished step and still ends with an answer', async () => {
+    const { runAgent } = await import('@/lib/agent-executor');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-loop-'));
+    const call = '<tool><name>write_file</name><argument>{"path":"a.txt","content":"hi"}</argument></tool>';
+    let n = 0;
+    // A stubborn model that repeats the same call until told to wrap up.
+    async function* dispatch(messages: Array<{ content: string }>) {
+      n++;
+      yield messages[messages.length - 1].content.startsWith('[System]') ? 'Made a.txt \u2014 done.' : call;
+    }
+    const events = [];
+    for await (const e of runAgent({ workspaceDir: dir, model: {} as never, dispatch }, 'make a file')) events.push(e);
+    expect(events.filter((e) => e.type === 'tool_call')).toHaveLength(1);
+    expect(events.at(-1)).toEqual({ type: 'final_answer', content: 'Made a.txt, done.' });
+    expect(n).toBe(5); // three tries, one completion check, one answer
+    fs.rmSync(dir, { recursive: true });
+  });
+});

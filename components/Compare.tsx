@@ -128,12 +128,12 @@ export default function Compare() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--fg)' }}>
       {/* Header */}
-      <header style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 18px', height: 54, borderBottom: '3px double var(--fg)', position: 'sticky', top: 0, background: 'var(--bg)', zIndex: 10 }}>
+      <header style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 18px', height: 54, borderBottom: '1px solid var(--bd-2)', position: 'sticky', top: 0, background: 'var(--bg)', zIndex: 10 }}>
         <Link href="/" className="byline" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' }}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="15 18 9 12 15 6" /></svg>
           Chat
         </Link>
-        <span className="kicker" style={{ fontSize: 13 }}>The Arena</span>
+        <span className="kicker" style={{ fontSize: 13 }}>Compare</span>
         <span className="byline" style={{ marginLeft: 'auto', textTransform: 'none' }}>blind model A/B for {APP.name}</span>
       </header>
 
@@ -141,7 +141,7 @@ export default function Compare() {
         {/* Controls */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 22 }}>
           <div>
-            <p className="kicker" style={{ marginBottom: 8 }}>Contenders ({selected.length}/{MAX})</p>
+            <p className="kicker" style={{ marginBottom: 8 }}>Models ({selected.length}/{MAX})</p>
             <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
               {models.map((m) => {
                 const on = selected.includes(m.id);
@@ -185,7 +185,7 @@ export default function Compare() {
 
         {/* Columns: the versus broadsheet */}
         {hasRun && (
-          <div style={{ display: 'flex', overflowX: 'auto', border: '1px solid var(--bd-2)', borderTop: '3px double var(--fg)', background: 'var(--bg-1)', boxShadow: 'var(--sh)' }}>
+          <div style={{ display: 'flex', overflowX: 'auto', border: '1px solid var(--bd-2)', borderTop: '1px solid var(--bd-2)', background: 'var(--bg-1)', boxShadow: 'var(--sh)' }}>
             {runOrder.map((id, i) => {
               const res = results[id] ?? { content: '', done: false };
               const isWinner = voted === id;
@@ -228,7 +228,7 @@ export default function Compare() {
 
         {/* Leaderboard */}
         <div style={{ marginTop: 34, maxWidth: 520 }}>
-          <p className="kicker" style={{ marginBottom: 8 }}>Your Leaderboard</p>
+          <p className="kicker" style={{ marginBottom: 8 }}>Your leaderboard</p>
           <hr className="rule-fat" style={{ marginBottom: 4 }} />
           {board.length === 0
             ? <p className="font-fell" style={{ fontSize: 14, color: 'var(--fg-4)', padding: '12px 0' }}>No votes yet. Run a comparison and pick a winner.</p>

@@ -91,7 +91,7 @@ export async function verifyFileIntegrity(
     const digest = await sha256File(filePath);
     if (digest !== exp.sha256.toLowerCase()) {
       await fs.rm(filePath, { force: true });
-      throw new IntegrityError(`${name}: sha256 mismatch — the download was corrupt`);
+      throw new IntegrityError(`${name}: sha256 mismatch: the download was corrupt`);
     }
   }
 }

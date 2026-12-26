@@ -197,7 +197,7 @@ export class ImageSwapBusyError extends Error {}
 /** The user-facing holding answer while an image job owns the GPU. Shared by
  *  the guard error and the chat route's streamed reply so they never drift. */
 export const IMAGE_SWAP_BUSY_MESSAGE =
-  'An image is being generated — the chat model will be back when it finishes. Ask again in a moment.';
+  'An image is being generated. The chat model will be back when it finishes. Ask again in a moment.';
 
 /** Free every local engine except `target`. Returns human labels of what we freed. */
 export async function freeEnginesExcept(target: EngineId | null): Promise<string[]> {

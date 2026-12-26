@@ -110,7 +110,8 @@ Chakor runs stable-diffusion.cpp's `sd-server` for you (no separate service to s
 - ✓ Load and unload local models and see their size and quant from the model picker
 
 **Knowledge and the web**
-- ✓ Web search built in, on per message, with SearXNG then Brave then DuckDuckGo fallback
+- ✓ Web search built in, on per message, with SearXNG, Brave, DuckDuckGo and Wikipedia fallbacks
+- ✓ Real-time answers for weather, time, currency, crypto, software versions and news
 - ✓ Talk to your files: drop in PDFs, text, or markdown and ask questions grounded in them
 - ✓ Deep Research pipeline: plans search angles, reads full pages, and writes a cited briefing from up to 24 sources
 - ✓ Tools and function calling: web search, fetch a URL, a calculator, the current time
@@ -358,7 +359,7 @@ Swap the logo by replacing `public/logo.svg` and the icons in `public/`. Want di
   - Model providers and streaming: `lib/providers.ts`, `lib/dispatch.ts`, `lib/models.ts`
   - Local llama.cpp supervisor: `lib/llama-supervisor.ts`, `lib/local-llama.ts`
   - Tools and the agent loop: `lib/tools.ts`, `lib/agent.ts`
-  - Web search: `lib/searxng.ts`
+  - Web search: `lib/searxng.ts`, live data and news: `lib/live-search.ts`
   - Document retrieval: `lib/rag.ts`
   - Theme tokens: `lib/theme.ts`
   - Database: `lib/db.ts` (schema self creates on first run)
@@ -411,7 +412,7 @@ Already had the old two service setup (a separate llama server)? Run `scripts/us
 
 **Do I need a GPU?** No. CPU works, just slower. Or use a cloud key and run nothing locally.
 
-**Is my data sent anywhere?** No, unless you turn on web search or pick a cloud model. Then only those requests go out, and only to the provider you chose.
+**Is my data sent anywhere?** No, unless you use web search, Deep Research, tools or Agent Mode, or pick a cloud model. Cloud models only talk to the provider you chose. Searches go to your search backend, to Bing News and Google News for news questions, and to the pages being read. Live questions also use Open-Meteo, open.er-api.com, CoinGecko, endoflife.date and the Bank of Canada. Those services see your server's address and the search terms, not your account.
 
 **Can I change the model mid conversation?** Yes. Pick a different one from the header and the next message uses it. See [Switch models any time](#switch-models-any-time).
 

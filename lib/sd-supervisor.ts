@@ -138,7 +138,7 @@ class SdSupervisor {
       child.on('exit', (code, signal) => {
         this.child = null;
         const tail = this.outputTail.slice(-5).join(' | ');
-        this.lastError = `sd-server exited (code=${code ?? '?'} signal=${signal ?? '-'})${tail ? ` — ${tail}` : ''}`;
+        this.lastError = `sd-server exited (code=${code ?? '?'} signal=${signal ?? '-'})${tail ? `: ${tail}` : ''}`;
         logger.warn('sd-server exited', { err: this.lastError });
       });
       return null;

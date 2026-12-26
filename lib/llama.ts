@@ -15,7 +15,7 @@ export function idleWatchdog(caller: AbortSignal | undefined, ms = STREAM_IDLE_M
   let timer: ReturnType<typeof setTimeout> | null = null;
   const reset = () => {
     if (timer) clearTimeout(timer);
-    timer = setTimeout(() => ctrl.abort(new Error(`No data for ${ms / 1000}s — connection stalled.`)), ms);
+    timer = setTimeout(() => ctrl.abort(new Error(`No data for ${ms / 1000}s: connection stalled.`)), ms);
     timer.unref?.();
   };
   reset();
@@ -55,6 +55,8 @@ export interface ChatOptions {
   min_p?: number;
   repeat_penalty?: number;
   max_tokens?: number;
+  /** DRY sampler strength. Stops small models looping on whole phrases. 0 is off. */
+  dry_multiplier?: number;
   signal?: AbortSignal;
   onStats?: (stats: LlamaStats) => void;
 }
@@ -84,6 +86,9 @@ export async function* streamChat(opts: ChatOptions): AsyncGenerator<string> {
     // "frequency_penalty" / "presence_penalty". llama-server accepts both
     // on /v1/chat/completions. We send the llama native one.
     repeat_penalty: opts.repeat_penalty ?? 1.0,
+    ...(opts.dry_multiplier
+      ? { dry_multiplier: opts.dry_multiplier, dry_base: 1.75, dry_allowed_length: 6, dry_penalty_last_n: 1024 }
+      : {}),
     // Explicit large cap avoids ambiguous -1 behaviour in some llama.cpp builds
     max_tokens: opts.max_tokens ?? 8192,
   };

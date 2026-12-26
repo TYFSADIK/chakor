@@ -12,7 +12,8 @@
 // Explicit command prefix. The rest of the message is the prompt verbatim.
 const PREFIX_RE = /^\/(image|img|draw)\s+/i;
 
-const LEADIN = String.raw`(?:(?:please\s+)?(?:can|could|would)\s+you\s+|please\s+)?`;
+// Anchored, so "how do I draw a circle in CSS?" stays a chat question.
+const LEADIN = String.raw`^(?:(?:hey|hi|ok|okay|now|so)[,\s]+)?(?:(?:please\s+)?(?:can|could|would)\s+you\s+|please\s+)?`;
 
 // "generate/create/make/draw/show (me) (a/an/some) image/picture/… (of|:) X"
 const INTENT_NOUN_RE = new RegExp(
@@ -51,6 +52,8 @@ export function detectImageIntent(message: string): string | null {
   const m = INTENT_NOUN_RE.exec(t) ?? INTENT_DRAW_RE.exec(t);
   if (!m) return null;
   const rest = t.slice(m[0].length).trim();
+  // Charts, diagrams and code are answered in chat, not painted.
+  if (/^(?:\S+\s+){0,3}(?:diagram|flow ?chart|chart|graph|table|conclusions?|comparison|function|class|component|script|svg|css|html|mermaid)\b/i.test(rest)) return null;
   // "make an image" with nothing after it is not a usable prompt.
   if (rest.length < 3) return null;
   return rest;

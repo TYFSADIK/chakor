@@ -1,4 +1,5 @@
-import { searxSearch } from './searxng';
+import { readPages } from './research';
+import { webSearchList } from './live-search';
 import { fetchPageText } from './safe-fetch';
 import { createMemory } from './db';
 import { randomUUID } from 'node:crypto';
@@ -26,7 +27,7 @@ export interface ToolSpec {
 export const TOOLS: Record<string, ToolSpec> = {
   web_search: {
     name: 'web_search',
-    description: 'Search the web and get back a list of result titles, URLs and snippets. Use for current events or facts you are unsure about.',
+    description: 'Search the web and get back a list of result titles, URLs and snippets. Use for current events, prices, versions, or any fact you are unsure about. Cite results by [number].',
     parameters: {
       type: 'object',
       properties: { query: { type: 'string', description: 'The search query' } },
@@ -35,11 +36,15 @@ export const TOOLS: Record<string, ToolSpec> = {
     run: async (args) => {
       const query = String(args.query ?? '').trim();
       if (!query) return 'No query provided.';
-      const results = await searxSearch(query, 6).catch(() => []);
+      const results = await webSearchList(query, 6).catch(() => []);
       if (!results.length) return 'No results found.';
-      return results
-        .map((r, i) => `[${i + 1}] ${r.title}\n${r.url}\n${(r.content ?? '').slice(0, 300)}`)
+      const list = results
+        .map((r, i) => `[${i + 1}]${r.live ? ' LIVE DATA:' : ''} ${r.title}${r.publishedDate ? ` (${r.publishedDate.slice(0, 10)})` : ''}\n${r.url}\n${(r.content ?? '').slice(0, r.live ? 1500 : 300)}`)
         .join('\n\n');
+    if (results.some((r) => r.live)) return list;
+    // Snippets alone lead to garbled facts, so add the best parts of the top pages.
+    const pages = await readPages(results.filter((r) => !r.url.includes('news.google.com')).slice(0, 3).map((r) => r.url), 1500, query);
+    return [list, ...[...pages].slice(0, 2).map(([url, text]) => `From ${url}:\n${text}`)].join('\n\n');
     },
   },
 
@@ -56,14 +61,18 @@ export const TOOLS: Record<string, ToolSpec> = {
 
   calculator: {
     name: 'calculator',
-    description: 'Evaluate a basic arithmetic expression (+, -, *, /, parentheses, decimals, exponent with **).',
+    description: 'Always use this for math instead of working it out yourself. Evaluate a basic arithmetic expression (+, -, *, /, parentheses, decimals, exponent with **).',
     parameters: {
       type: 'object',
       properties: { expression: { type: 'string', description: 'e.g. (1200 * 1.08) / 12' } },
       required: ['expression'],
     },
     run: async (args) => {
-      const expr = String(args.expression ?? '').trim();
+      // Accept the ways people write math: 1,200 x 3, 2^8, 15%.
+      const expr = String(args.expression ?? '').trim()
+        .replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/\^/g, '**')
+        .replace(/[\u00d7]|(?<=[\d)\s])x(?=[\s\d(])/g, '*').replace(/\u00f7/g, '/')
+        .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
       // Restrict to arithmetic characters only, then evaluate. The charset guard
       // is what keeps this from running arbitrary code.
       if (!expr || !/^[-+*/().\d\s eE]+$/.test(expr.replace(/\*\*/g, ''))) {

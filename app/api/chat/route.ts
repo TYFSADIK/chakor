@@ -15,11 +15,13 @@ import { generateTitle } from '@/lib/llama';
 import { streamForModel } from '@/lib/dispatch';
 import type { ChatMessage, ContentPart } from '@/lib/llama';
 import { runAgent, supportsTools } from '@/lib/agent';
-import { searxSearch, formatSearchContext } from '@/lib/searxng';
-import { runDeepResearch } from '@/lib/research';
-import { bm25Search, formatRagContext } from '@/lib/rag';
+import { formatSearchContext } from '@/lib/searxng';
+import { webSearch } from '@/lib/live-search';
+import { runDeepResearch, readPages, standaloneQuery } from '@/lib/research';
+import { searchDocuments, formatRagContext } from '@/lib/rag';
 import { llamaEndpoint, resolveChatModel, MASKED_MODEL_ID } from '@/lib/models';
-import { buildSystemPrompt, buildResearchPrompt } from '@/lib/system-prompt';
+import { withoutDashes } from '@/lib/dash-filter';
+import { buildSystemPrompt, buildSearchPrompt, buildResearchPrompt } from '@/lib/system-prompt';
 import { engineForProvider, activateEngine, lastActiveEngine, trackChatStart, trackChatEnd, isImageSwapActive, IMAGE_SWAP_BUSY_MESSAGE } from '@/lib/backends';
 import { readAppSettings } from '@/lib/app-settings';
 import { logger, errText } from '@/lib/logger';
@@ -140,7 +142,7 @@ export async function POST(req: NextRequest) {
     try {
       const allChunks = getChunksForUser(userId);
       if (allChunks.length > 0) {
-        const relevant = bm25Search(userContent, allChunks, 6);
+        const relevant = searchDocuments(userContent, allChunks, 6);
         if (relevant.length > 0) userContent = formatRagContext(relevant) + userContent;
       }
     } catch { /* non-fatal */ }
@@ -152,7 +154,7 @@ export async function POST(req: NextRequest) {
         // Full pipeline: plan angles -> search them all -> read the strongest
         // pages in full -> build a cited context block. Progress steps are
         // streamed to the UI as tool chips so the user sees the work happen.
-        const research = await runDeepResearch(text, {
+        const research = await runDeepResearch(await standaloneQuery(text, priorMessages, selectedModel), {
           model: selectedModel,
           onStep: (s) => researchSteps.push(s),
         });
@@ -161,13 +163,23 @@ export async function POST(req: NextRequest) {
           userContent = research.context + userContent;
         }
       } else {
-        const results = await searxSearch(text, 10).catch(() => []);
+        const query = await standaloneQuery(text, priorMessages, selectedModel);
+        const { facts, news, web } = await webSearch(query, 8);
+        // Live data answers the question by itself, so it needs little backup.
+        const results = [...facts, ...news.slice(0, 5), ...web.slice(0, facts.length ? 2 : 6)];
         if (results.length > 0) {
+          // Snippets alone are too thin to answer from, so read the top hits.
+          const toRead = facts.length ? [] : [...news.filter((r) => !r.url.includes('news.google.com')).slice(0, 2), ...web].slice(0, 4);
+          const pages = await readPages(toRead.map((r) => r.url), 1800, query);
           searchSources = results.map((r) => ({ title: r.title, url: r.url, snippet: r.content }));
-          userContent = formatSearchContext(text, results) + userContent;
+          userContent = formatSearchContext(query, results, pages) + userContent;
         }
       }
     } catch { /* non-fatal */ }
+    if (searchSources.length === 0) {
+      // Say so, otherwise the model answers from memory as if it had looked.
+      userContent = `(Web search returned nothing for this message. Tell the user that in one short sentence, then answer from what you know and flag anything that may be out of date.)\n\n${userContent}`;
+    }
   }
 
   let userMsgId: number;
@@ -188,7 +200,11 @@ export async function POST(req: NextRequest) {
   // to every chat; research mode keeps its own dedicated prompt.
   const customInstructions = getSetting('custom_instructions') ?? undefined;
   const responseStyle = getSetting('response_style') ?? undefined;
-  let systemPrompt = useDeepResearch ? buildResearchPrompt() : buildSystemPrompt({ customInstructions, responseStyle });
+  let systemPrompt = useDeepResearch
+    ? buildResearchPrompt()
+    : useSearch && searchSources.length > 0
+      ? buildSearchPrompt({ customInstructions, responseStyle })
+      : buildSystemPrompt({ customInstructions, responseStyle });
   // Recall: fold the user's saved memories into the system prompt so the
   // assistant carries context across conversations.
   const mems = memoriesForPrompt(userId);
@@ -263,12 +279,14 @@ export async function POST(req: NextRequest) {
               system: systemPrompt,
               contextSize: ctxSize,
               // Research briefings should be factual, not creative.
-              temperature: useDeepResearch ? 0.4 : undefined,
+              temperature: useDeepResearch ? 0.4 : searchSources.length ? 0.2 : undefined,
+              // Anti-repeat would penalise copying dates and figures from sources.
+              antiRepeat: searchSources.length === 0,
               signal: req.signal,
               onStats: (stats) => sink.send({ stats }),
             });
 
-        for await (const delta of deltaStream) {
+        for await (const delta of withoutDashes(deltaStream)) {
           fullResponse += delta;
           // Best-effort backpressure: if the client reads slower than the model
           // produces, yield a tick before piling more into the queue.

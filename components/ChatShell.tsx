@@ -45,8 +45,8 @@ function ImageTimerChip({ start, eta }: { start: number; eta: number }) {
   const elapsed = Math.max(0, Math.floor((Date.now()-start)/1000));
   const remaining = eta - elapsed;
   return (
-    <div style={{display:'flex',alignItems:'center',gap:8,padding:'7px 12px',marginBottom:8,border:'1px solid var(--bd-2)',background:'var(--bg-1)',fontSize:12,color:'var(--fg-3)',fontFamily:'Newsreader,Georgia,serif'}}>
-      <span style={{width:7,height:7,borderRadius:'50%',background:'var(--g,#4ade80)',animation:'pulse 2s infinite',flexShrink:0}}/>
+    <div style={{display:'flex',alignItems:'center',gap:8,padding:'7px 12px',marginBottom:8,border:'1px solid var(--bd-2)',background:'var(--bg-1)',fontSize:12,color:'var(--fg-3)',fontFamily:'var(--font-sans)'}}>
+      <span style={{width:7,height:7,borderRadius:'50%',background:'var(--g)',animation:'pulse 2s infinite',flexShrink:0}}/>
       <span>Rendering image · <b style={{color:'var(--fg)'}}>{fmtClock(elapsed)}</b> elapsed{remaining>0?<> · ≈<b style={{color:'var(--fg)'}}>{fmtClock(remaining)}</b> left</>:' · taking longer than estimated'}</span>
     </div>
   );
@@ -128,13 +128,13 @@ const ToolChips = memo(function ToolChips({ events }: { events: ToolEvt[] }) {
       <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
         {events.map((e,i)=>(
           <button key={i} onClick={()=>setOpen(open===i?null:i)}
-            style={{display:'inline-flex',alignItems:'center',gap:5,padding:'4px 9px',borderRadius:0,fontSize:11.5,fontFamily:'JetBrains Mono,monospace',cursor:'pointer',border:`1px solid ${open===i?'var(--g)':'var(--g-bd)'}`,background:'var(--g-dim)',color:'var(--g-text)'}}>
+            style={{display:'inline-flex',alignItems:'center',gap:5,padding:'4px 9px',borderRadius:0,fontSize:11.5,fontFamily:'var(--font-mono)',cursor:'pointer',border:`1px solid ${open===i?'var(--g)':'var(--g-bd)'}`,background:'var(--g-dim)',color:'var(--g-text)'}}>
             <Ico.Tool/> {e.name}
           </button>
         ))}
       </div>
       {open!==null && events[open] && (
-        <div style={{background:'var(--bg-2)',border:'1px solid var(--bd-2)',borderRadius:0,padding:'8px 11px',fontSize:11.5,fontFamily:'JetBrains Mono,monospace',color:'var(--fg-3)',whiteSpace:'pre-wrap',maxHeight:170,overflowY:'auto'}}>
+        <div style={{background:'var(--bg-2)',border:'1px solid var(--bd-2)',borderRadius:0,padding:'8px 11px',fontSize:11.5,fontFamily:'var(--font-mono)',color:'var(--fg-3)',whiteSpace:'pre-wrap',maxHeight:170,overflowY:'auto'}}>
           <div style={{color:'var(--fg-4)',marginBottom:4}}>args: {events[open].args||'{}'}</div>
           {events[open].result.slice(0,1000)}
         </div>
@@ -190,7 +190,7 @@ function ModelSelect({ models, selected, onChange, loadedNames, details, isAdmin
         <div ref={menuRef} role="menu" aria-label="Choose a model" onKeyDown={e=>menuKeyDown(e,closeMenu)} className="anim-scale-in" style={{position:'absolute',top:'calc(100% + 6px)',left:0,zIndex:50,background:'var(--bg-2)',border:'1px solid var(--bd-2)',borderRadius:0,boxShadow:'var(--sh-lg)',minWidth:252,maxWidth:300,overflow:'hidden'}}>
           {engines.length>0 && (
             <div style={{padding:'9px 11px 10px',borderBottom:'1px solid var(--bd-2)',background:'var(--bg-1)'}}>
-              <div style={{fontSize:9.5,fontWeight:600,color:'var(--fg-4)',textTransform:'uppercase',letterSpacing:'0.08em',fontFamily:'JetBrains Mono,monospace',marginBottom:7}}>Engine</div>
+              <div style={{fontSize:9.5,fontWeight:600,color:'var(--fg-4)',textTransform:'uppercase',letterSpacing:'0.08em',fontFamily:'var(--font-mono)',marginBottom:7}}>Engine</div>
               <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
                 {engines.map(e=>{
                   const isCur=e.id===cur?.provider;
@@ -199,15 +199,15 @@ function ModelSelect({ models, selected, onChange, loadedNames, details, isAdmin
                   return (
                     <button key={e.id} disabled={!canUse} title={e.detail}
                       onClick={()=>{ if(canUse&&mid){onChange(mid);setOpen(false);} }}
-                      style={{display:'flex',alignItems:'center',gap:6,fontSize:11.5,padding:'5px 9px',borderRadius:'var(--r)',fontFamily:'Newsreader,Georgia,serif',
+                      style={{display:'flex',alignItems:'center',gap:6,fontSize:11.5,padding:'5px 9px',borderRadius:'var(--r)',fontFamily:'var(--font-sans)',
                         border:`1px solid ${isCur?'var(--g-bd)':'var(--bd-2)'}`,
                         background:isCur?'var(--g-dim)':'transparent',
                         color:isCur?'var(--g-text)':e.running?'var(--fg-2)':'var(--fg-4)',
                         cursor:canUse?'pointer':'default',opacity:e.running?1:0.6}}>
                       <span style={{width:6,height:6,borderRadius:'50%',flexShrink:0,background:e.running?'var(--g)':'var(--bd-2)'}}/>
                       {e.label}
-                      {e.running && e.modelCount>0 && <span style={{fontFamily:'JetBrains Mono,monospace',fontSize:10,opacity:.7}}>{e.modelCount}</span>}
-                      {!e.running && <span style={{fontFamily:'JetBrains Mono,monospace',fontSize:10}}>off</span>}
+                      {e.running && e.modelCount>0 && <span style={{fontFamily:'var(--font-mono)',fontSize:10,opacity:.7}}>{e.modelCount}</span>}
+                      {!e.running && <span style={{fontFamily:'var(--font-mono)',fontSize:10}}>off</span>}
                     </button>
                   );
                 })}
@@ -223,7 +223,7 @@ function ModelSelect({ models, selected, onChange, loadedNames, details, isAdmin
             const grp=models.filter(m=>m.provider===p); if(!grp.length) return null;
             return (
               <div key={p}>
-                <div style={{padding:'8px 12px 4px',fontSize:10,fontWeight:600,color:'var(--fg-4)',textTransform:'uppercase',letterSpacing:'0.08em',fontFamily:'JetBrains Mono,monospace'}}>{ENGINE_LABEL[p]??p}</div>
+                <div style={{padding:'8px 12px 4px',fontSize:10,fontWeight:600,color:'var(--fg-4)',textTransform:'uppercase',letterSpacing:'0.08em',fontFamily:'var(--font-mono)'}}>{ENGINE_LABEL[p]??p}</div>
                 {grp.map(m=>{
                   const isOllama=m.provider==='ollama';
                   const loaded=isOllama&&loadedNames.has(m.name);
@@ -231,7 +231,7 @@ function ModelSelect({ models, selected, onChange, loadedNames, details, isAdmin
                   return (
                     <div key={m.id} style={{display:'flex',alignItems:'center',background:m.id===selected?'var(--bg-3)':'transparent'}}>
                       <button role="menuitem" onClick={()=>{onChange(m.id);setOpen(false);}}
-                        style={{flex:1,minWidth:0,display:'flex',alignItems:'center',justifyContent:'space-between',padding:'9px 14px',fontSize:13,color:m.id===selected?'var(--fg)':'var(--fg-2)',background:'transparent',border:'none',cursor:'pointer',fontFamily:'Newsreader,Georgia,serif',gap:8,textAlign:'left',transition:'background .1s'}}
+                        style={{flex:1,minWidth:0,display:'flex',alignItems:'center',justifyContent:'space-between',padding:'9px 14px',fontSize:13,color:m.id===selected?'var(--fg)':'var(--fg-2)',background:'transparent',border:'none',cursor:'pointer',fontFamily:'var(--font-sans)',gap:8,textAlign:'left',transition:'background .1s'}}
                         onMouseEnter={e=>{if(m.id!==selected)(e.currentTarget as HTMLElement).style.background='var(--bg-3)';}}
                         onMouseLeave={e=>{if(m.id!==selected)(e.currentTarget as HTMLElement).style.background='transparent';}}>
                         <span style={{display:'flex',alignItems:'center',gap:7,minWidth:0}}>
@@ -239,8 +239,8 @@ function ModelSelect({ models, selected, onChange, loadedNames, details, isAdmin
                           <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{m.name}</span>
                         </span>
                         <span style={{display:'flex',alignItems:'center',gap:8,flexShrink:0}}>
-                          {det&&(det.parameterSize||det.quantization)&&<span style={{fontSize:10,color:'var(--fg-4)',fontFamily:'JetBrains Mono,monospace'}}>{[det.parameterSize,det.quantization].filter(Boolean).join(' · ')}</span>}
-                          {m.provider==='llama'&&localName&&<span title={`Running ${localName}`} style={{fontSize:10,color:'var(--fg-4)',fontFamily:'JetBrains Mono,monospace',maxWidth:120,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{localName.replace(/\.gguf$/i,'')}</span>}
+                          {det&&(det.parameterSize||det.quantization)&&<span style={{fontSize:10,color:'var(--fg-4)',fontFamily:'var(--font-mono)'}}>{[det.parameterSize,det.quantization].filter(Boolean).join(' · ')}</span>}
+                          {m.provider==='llama'&&localName&&<span title={`Running ${localName}`} style={{fontSize:10,color:'var(--fg-4)',fontFamily:'var(--font-mono)',maxWidth:120,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{localName.replace(/\.gguf$/i,'')}</span>}
                           {m.id===selected&&<Ico.Check/>}
                         </span>
                       </button>
@@ -301,7 +301,7 @@ function ContextControl({ model, localLive, isAdmin, ctxChoice, onChoose }: {
         aria-haspopup="menu" aria-expanded={open}
         style={{gap:5, background: open ? 'var(--bg-2)' : 'transparent'}}>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
-        <span style={{fontSize:12.5,fontWeight:500,color:'var(--fg-3)',fontFamily:'JetBrains Mono,monospace'}}>{label}</span>
+        <span style={{fontSize:12.5,fontWeight:500,color:'var(--fg-3)',fontFamily:'var(--font-mono)'}}>{label}</span>
       </button>
       {open && (
         <div ref={menuRef} role="menu" aria-label="Context length" onKeyDown={e=>menuKeyDown(e,closeMenu)} className="anim-scale-in" style={{position:'absolute',top:'calc(100% + 6px)',right:0,zIndex:50,background:'var(--bg-2)',border:'1px solid var(--bd-2)',borderRadius:0,boxShadow:'var(--sh-lg)',width:248,overflow:'hidden'}}>
@@ -313,7 +313,7 @@ function ContextControl({ model, localLive, isAdmin, ctxChoice, onChoose }: {
             <div style={{padding:'4px 14px 12px'}}>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 0'}}>
                 <span style={{fontSize:12.5,color:'var(--fg-2)'}}>Running at</span>
-                <span style={{fontSize:12.5,color:'var(--g-text)',fontFamily:'JetBrains Mono,monospace',fontWeight:600}}>{localLive?.nCtx?fmtCtx(localLive.nCtx):'—'}</span>
+                <span style={{fontSize:12.5,color:'var(--g-text)',fontFamily:'var(--font-mono)',fontWeight:600}}>{localLive?.nCtx?fmtCtx(localLive.nCtx):'n/a'}</span>
               </div>
               <p style={{fontSize:11,color:'var(--fg-4)',margin:'4px 0 8px',lineHeight:1.5}}>The local model&apos;s context is set where it loads.</p>
               {isAdmin
@@ -326,10 +326,10 @@ function ContextControl({ model, localLive, isAdmin, ctxChoice, onChoose }: {
                 const active = (ctxChoice ?? null) === opt.v;
                 return (
                   <button key={String(opt.v)} onClick={()=>{onChoose(opt.v);setOpen(false);}}
-                    style={{display:'flex',width:'100%',alignItems:'center',justifyContent:'space-between',padding:'8px 10px',borderRadius:'var(--r)',fontSize:12.5,color:active?'var(--fg)':'var(--fg-2)',background:active?'var(--bg-3)':'transparent',border:'none',cursor:'pointer',fontFamily:'Newsreader,Georgia,serif',transition:'background .1s'}}
+                    style={{display:'flex',width:'100%',alignItems:'center',justifyContent:'space-between',padding:'8px 10px',borderRadius:'var(--r)',fontSize:12.5,color:active?'var(--fg)':'var(--fg-2)',background:active?'var(--bg-3)':'transparent',border:'none',cursor:'pointer',fontFamily:'var(--font-sans)',transition:'background .1s'}}
                     onMouseEnter={e=>{if(!active)(e.currentTarget as HTMLElement).style.background='var(--bg-3)';}}
                     onMouseLeave={e=>{if(!active)(e.currentTarget as HTMLElement).style.background='transparent';}}>
-                    <span style={typeof opt.v==='number'?{fontFamily:'JetBrains Mono,monospace'}:undefined}>{opt.label}</span>
+                    <span style={typeof opt.v==='number'?{fontFamily:'var(--font-mono)'}:undefined}>{opt.label}</span>
                     {active && <Ico.Check/>}
                   </button>
                 );
@@ -367,7 +367,7 @@ function DownloadsButton({ jobs, onCancel }: { jobs: DownloadJob[]; onCancel: (i
         aria-haspopup="menu" aria-expanded={open}
         style={{gap:7, background: open ? 'var(--bg-2)' : 'transparent'}}>
         <span style={{width:13,height:13,border:'2px solid var(--g)',borderTopColor:'transparent',borderRadius:'50%',animation:'spin .8s linear infinite',display:'inline-block'}}/>
-        <span style={{fontSize:12,fontWeight:500,color:'var(--fg-3)',fontFamily:'JetBrains Mono,monospace'}}>{active.length>1?`${active.length} · `:''}{avg}%</span>
+        <span style={{fontSize:12,fontWeight:500,color:'var(--fg-3)',fontFamily:'var(--font-mono)'}}>{active.length>1?`${active.length} · `:''}{avg}%</span>
       </button>
       {open && (
         <div ref={menuRef} role="menu" aria-label="Model downloads" onKeyDown={e=>menuKeyDown(e,()=>{setOpen(false);btnRef.current?.focus();})} className="anim-scale-in" style={{position:'absolute',top:'calc(100% + 6px)',right:0,zIndex:50,background:'var(--bg-2)',border:'1px solid var(--bd-2)',borderRadius:0,boxShadow:'var(--sh-lg)',width:284,overflow:'hidden'}}>
@@ -382,13 +382,13 @@ function DownloadsButton({ jobs, onCancel }: { jobs: DownloadJob[]; onCancel: (i
                 <div key={j.id} style={{padding:'8px 4px'}}>
                   <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:6}}>
                     <span style={{flex:1,minWidth:0,fontSize:12,color:'var(--fg-2)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{j.name}</span>
-                    <span style={{fontSize:11,color:'var(--g-text)',fontFamily:'JetBrains Mono,monospace',flexShrink:0}}>{j.pct}%</span>
+                    <span style={{fontSize:11,color:'var(--g-text)',fontFamily:'var(--font-mono)',flexShrink:0}}>{j.pct}%</span>
                     <button onClick={()=>onCancel(j.id)} title="Cancel" aria-label={`Cancel download of ${j.name}`} className="btn-ghost-sm" style={{padding:'6px 8px',fontSize:11,color:'var(--err)',flexShrink:0}}>✕</button>
                   </div>
                   <div style={{height:4,background:'var(--bg-3)',borderRadius:0,overflow:'hidden'}}>
                     <div style={{height:'100%',width:`${j.pct}%`,background:'var(--g)',transition:'width .4s'}}/>
                   </div>
-                  <p style={{fontSize:10,color:'var(--fg-4)',margin:'4px 0 0',fontFamily:'JetBrains Mono,monospace'}}>{fmtBytes(j.downloaded)} / {fmtBytes(j.total)}{j.speedBps>0?` · ${fmtBytes(j.speedBps)}/s`:''}{eta?` · ${eta} left`:''}</p>
+                  <p style={{fontSize:10,color:'var(--fg-4)',margin:'4px 0 0',fontFamily:'var(--font-mono)'}}>{fmtBytes(j.downloaded)} / {fmtBytes(j.total)}{j.speedBps>0?` · ${fmtBytes(j.speedBps)}/s`:''}{eta?` · ${eta} left`:''}</p>
                 </div>
               );
             })}
@@ -516,7 +516,7 @@ const MsgBubble = memo(function MsgBubble({ msg, onEdit, onRegen, tts, density, 
           )
         }
         {msg.stats && showStats && (
-          <div style={{display:'flex',gap:16,marginTop:10,fontSize:11,color:'var(--fg-4)',fontFamily:'JetBrains Mono,monospace'}}>
+          <div style={{display:'flex',gap:16,marginTop:10,fontSize:11,color:'var(--fg-4)',fontFamily:'var(--font-mono)'}}>
             <span>{msg.stats.generationTokens.toLocaleString()} tokens</span>
             <span>{(msg.stats.generationMs/1000).toFixed(1)}s</span>
             <span style={{color:'var(--g)',opacity:.6}}>{msg.stats.tokensPerSecond.toFixed(1)} t/s</span>
@@ -560,31 +560,26 @@ const Welcome = memo(function Welcome({ name, onSelect, taRef }: { name?: string
   return (
     <div className="welcome-front" style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',minHeight:'64vh',padding:'0 16px'}}>
       <div className="anim-fade-up" style={{width:'100%',maxWidth:660,textAlign:'center',marginBottom:30}}>
-        <hr className="rule-fat"/>
-        <div className="masthead-name" style={{fontSize:'clamp(38px,11vw,54px)',lineHeight:1.1,margin:'10px 0 6px'}}>{APP.name}</div>
-        <hr className="rule-double"/>
-        <p className="byline" style={{margin:'6px 0 0'}}>{dateline} · your local edition</p>
-        <h1 className="headline" style={{fontSize:'clamp(21px,4.5vw,28px)',margin:'22px 0 8px',lineHeight:1.15}}>{h}</h1>
-        <div className="dropcap" style={{fontSize:14,color:'var(--fg-2)',lineHeight:1.55,margin:'0 auto',maxWidth:480,textAlign:'justify',textAlignLast:'center'}}>
-          Ask anything. The short questions get short answers; the hard ones get the full
-          newsroom treatment, with sources, working code, and follow-ups filed in the margins.
-          Everything stays on this machine, and nothing leaves the building.
-        </div>
+        <p suppressHydrationWarning className="byline" style={{margin:'0 0 18px',display:'inline-flex',alignItems:'center',gap:8}}><span className="status-dot"/>{dateline} · running on this machine</p>
+        <h1 suppressHydrationWarning className="headline" style={{fontSize:'clamp(30px,6vw,46px)',margin:'0 0 12px'}}>{h}</h1>
+        <p style={{fontSize:14.5,color:'var(--fg-3)',lineHeight:1.6,margin:'0 auto',maxWidth:470}}>
+          Short questions get short answers. Hard ones get sources, working code and follow ups.
+          Prompts and replies stay on this server unless you pick a cloud model.
+        </p>
       </div>
       <div className="anim-fade-up" style={{width:'100%',maxWidth:660,animationDelay:'.08s'}}>
-        <hr className="rule-thin"/>
         <div className="front-grid">
           {SUGGESTIONS.map((s,i)=>(
             <button key={s.title} onClick={()=>{onSelect(s.prompt);taRef.current?.focus();}}
-              style={{position:'relative',background:'transparent',border:'none',borderRight:'1px solid var(--bd-2)',borderBottom:'1px solid var(--bd-2)',padding:'14px 16px',textAlign:'left',cursor:'pointer',transition:'background .14s',fontFamily:'Newsreader,Georgia,serif',overflow:'hidden'}}
+              style={{position:'relative',background:'transparent',border:'none',borderRight:'1px solid var(--bd-2)',borderBottom:'1px solid var(--bd-2)',padding:'14px 16px',textAlign:'left',cursor:'pointer',transition:'background .14s',fontFamily:'var(--font-sans)',overflow:'hidden'}}
               onMouseEnter={e=>{(e.currentTarget as HTMLElement).style.background='var(--bg-2)';}}
               onMouseLeave={e=>{(e.currentTarget as HTMLElement).style.background='transparent';}}>
-              <p className="kicker" style={{marginBottom:4}}>Section {i+1}</p>
+              <p className="kicker" style={{marginBottom:6}}>{String(i+1).padStart(2,'0')}</p>
               <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',marginBottom:3,gap:8}}>
-                <p className="headline" style={{fontSize:16,color:'var(--fg)'}}>{s.title}</p>
+                <p style={{fontSize:14.5,fontWeight:550,color:'var(--fg)',letterSpacing:'-0.01em'}}>{s.title}</p>
                 <span style={{color:'var(--g)',opacity:.55,flexShrink:0,display:'inline-flex'}}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
               </div>
-              <p style={{fontSize:12.5,color:'var(--fg-3)',fontStyle:'italic'}}>{s.sub}</p>
+              <p style={{fontSize:12.5,color:'var(--fg-3)'}}>{s.sub}</p>
             </button>
           ))}
         </div>
@@ -627,7 +622,7 @@ function DocsPanel({ docs, uploading, uploadError, onUpload, onDelete, onClose }
                 </>
             }
           </div>
-          <input ref={ref} type="file" accept=".pdf,.txt,.md" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0]; if(f)onUpload(f); e.currentTarget.value='';}} disabled={uploading}/>
+          <input ref={ref} type="file" accept=".pdf,.docx,.txt,.md,.csv,.json,.html,.log" style={{display:'none'}} onChange={e=>{const f=e.target.files?.[0]; if(f)onUpload(f); e.currentTarget.value='';}} disabled={uploading}/>
           {uploadError&&<p style={{fontSize:12,color:'var(--err)',marginTop:8}}>{uploadError}</p>}
         </div>
         <div style={{flex:1,overflowY:'auto'}}>
@@ -640,7 +635,7 @@ function DocsPanel({ docs, uploading, uploadError, onUpload, onDelete, onClose }
                 <Ico.File/>
                 <div style={{flex:1,minWidth:0}}>
                   <p style={{fontSize:13,color:'var(--fg)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{d.filename}</p>
-                  <p style={{fontSize:11,color:'var(--fg-4)',marginTop:2,fontFamily:'JetBrains Mono,monospace'}}>{fmtBytes(d.size_bytes)} · {rel(d.created_at)} ago</p>
+                  <p style={{fontSize:11,color:'var(--fg-4)',marginTop:2,fontFamily:'var(--font-mono)'}}>{fmtBytes(d.size_bytes)} · {rel(d.created_at)} ago</p>
                 </div>
                 <button onClick={()=>onDelete(d.id)} aria-label={`Delete ${d.filename}`} className="btn-ghost-sm msg-actions" style={{padding:'6px 7px',color:'var(--err)'}}
                   onMouseEnter={e=>(e.currentTarget as HTMLElement).style.opacity='1'}
@@ -650,7 +645,7 @@ function DocsPanel({ docs, uploading, uploadError, onUpload, onDelete, onClose }
           }
         </div>
         <div style={{padding:'10px 14px',borderTop:'1px solid var(--bd)',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between'}}>
-          <p style={{fontSize:11,color:'var(--fg-4)',fontFamily:'JetBrains Mono,monospace'}}>{docs.length}/20 docs</p>
+          <p style={{fontSize:11,color:'var(--fg-4)',fontFamily:'var(--font-mono)'}}>{docs.length}/20 docs</p>
           <div style={{display:'flex',gap:2}}>
             {Array.from({length:10}).map((_,i)=>(
               <div key={i} style={{width:4,height:4,borderRadius:2,background:i<Math.ceil(docs.length/2)?'var(--g)':'var(--bg-3)',opacity:i<Math.ceil(docs.length/2)?.7:.4}}/>
@@ -667,7 +662,7 @@ function Toasts({ items, onDismiss }: { items: Toast[]; onDismiss: (id:number)=>
   return (
     <div role="status" aria-live="polite" style={{position:'fixed',top:16,right:16,zIndex:200,display:'flex',flexDirection:'column',gap:8,pointerEvents:'none'}}>
       {items.map(t=>(
-        <div key={t.id} className="toast" style={{display:'flex',alignItems:'center',gap:10,padding:'11px 15px',background:'var(--bg-2)',border:`1px solid ${t.ok?'rgba(74,222,128,.18)':'rgba(248,113,113,.18)'}`,borderRadius:0,boxShadow:'var(--sh-lg)',fontSize:13,color:'var(--fg)',maxWidth:340,pointerEvents:'auto'}}>
+        <div key={t.id} className="toast" style={{display:'flex',alignItems:'center',gap:10,padding:'11px 15px',background:'var(--bg-2)',border:`1px solid ${t.ok?'var(--g-bd)':'var(--err)'}`,borderRadius:0,boxShadow:'var(--sh-lg)',fontSize:13,color:'var(--fg)',maxWidth:340,pointerEvents:'auto'}}>
           <span style={{color:t.ok?'var(--ok)':'var(--err)',fontSize:12,flexShrink:0}}>{t.ok?'✓':'✕'}</span>
           <span style={{flex:1}}>{t.msg}</span>
           <button onClick={()=>onDismiss(t.id)} aria-label="Dismiss notification" className="btn-ghost-sm" style={{padding:'6px 7px',flexShrink:0}}><Ico.X/></button>
@@ -691,7 +686,7 @@ function IcoBtn({ children, onClick, title, active, danger, ariaLabel }: { child
 function FeaturePill({ icon, label, active, onClick }: { icon: React.ReactNode; label: string; active: boolean; onClick: ()=>void }) {
   return (
     <button onClick={onClick}
-      style={{display:'inline-flex',alignItems:'center',gap:5,padding:'5px 10px',borderRadius:0,fontSize:12,fontWeight:500,fontFamily:'Newsreader,Georgia,serif',cursor:'pointer',border:`1px solid ${active?'var(--g-bd)':'var(--bd-2)'}`,background:active?'var(--g-dim)':'transparent',color:active?'var(--g-text)':'var(--fg-3)',transition:'all .15s',whiteSpace:'nowrap'}}
+      style={{display:'inline-flex',alignItems:'center',gap:5,padding:'5px 10px',borderRadius:0,fontSize:12,fontWeight:500,fontFamily:'var(--font-sans)',cursor:'pointer',border:`1px solid ${active?'var(--g-bd)':'var(--bd-2)'}`,background:active?'var(--g-dim)':'transparent',color:active?'var(--g-text)':'var(--fg-3)',transition:'all .15s',whiteSpace:'nowrap'}}
       onMouseEnter={e=>{if(!active){(e.currentTarget as HTMLElement).style.background='var(--bg-2)';(e.currentTarget as HTMLElement).style.color='var(--fg-2)';}}}
       onMouseLeave={e=>{if(!active){(e.currentTarget as HTMLElement).style.background='transparent';(e.currentTarget as HTMLElement).style.color='var(--fg-3)';}}}
     >
@@ -722,10 +717,11 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
   const [useImage, setUseImage] = useState(false);
   const [useRag, setUseRag] = useState(true);
   const [input, setInput] = useState('');
-  // Lazy-init from the viewport so desktop loads don't flash the sidebar
-  // closed-then-open (window is undefined during SSR, so both start closed there).
-  const [sidebarOpen, setSidebarOpen] = useState(()=>typeof window!=='undefined'&&window.innerWidth>=768);
-  const [isDesktop, setIsDesktop] = useState(()=>typeof window!=='undefined'&&window.innerWidth>=768);
+  // Both start closed to match the server HTML, then open in the mount effect.
+  // Reading the viewport here breaks hydration, and React then rebuilds <html>
+  // and drops the dark class set by the inline script.
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
   const [editTitle, setEditTitle] = useState(false);
   const [titleVal, setTitleVal] = useState('');
   const [loadingConv, setLoadingConv] = useState(false);
@@ -801,7 +797,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
     let prev=window.innerWidth>=768;
     const update=()=>{ const d=window.innerWidth>=768; setIsDesktop(d); if(d!==prev){prev=d; setSidebarOpen(d);} };
     update();
-    if(prev) setSidebarOpen(true);
+    if(prev) { setIsDesktop(true); setSidebarOpen(true); }
     window.addEventListener('resize',update);
     return()=>window.removeEventListener('resize',update);
   },[]);
@@ -863,6 +859,10 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
     }); speech.reset(); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[speech.transcript]);
+  useEffect(()=>{
+    if(speech.error) toast(speech.error,false);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[speech.error]);
 
   const curConv = convs.find(c=>c.id===activeId)??null;
   const filtered = useMemo(()=>convSearch.trim()?convs.filter(c=>c.title.toLowerCase().includes(convSearch.toLowerCase())):[],[convs,convSearch]);
@@ -1194,7 +1194,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
           if(last&&last.role==='assistant'){
             u[u.length-1]={...last,
               content:last.content||(stopped
-                ? '*Stopped. The agent halted mid-run — check the Activity panel for how far it got.*'
+                ? '*Stopped. The agent halted mid-run; check the Activity panel for how far it got.*'
                 : '*The agent stopped before giving a final answer. Check the Activity panel for what happened.*'),
               streaming:false};
           }
@@ -1209,8 +1209,8 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
     const text=input.trim(); if((!text&&images.length===0)||streaming) return;
     // The agent endpoint is text-only; images would be silently dropped, so
     // stop here instead of falling through to the wrong API.
-    if(agentMode&&images.length>0){toast('The agent can\'t read images yet — turn Agent Mode off to send them',false);return;}
-    if(useImage&&images.length>0){toast('Image prompts are text-only — remove the attachments or turn Create image off',false);return;}
+    if(agentMode&&images.length>0){toast('The agent can\'t read images yet; turn Agent Mode off to send them',false);return;}
+    if(useImage&&images.length>0){toast('Image prompts are text-only; remove the attachments or turn Create image off',false);return;}
     const imgs=images; setInput(''); setImages([]); if(taRef.current) taRef.current.style.height='auto';
     if(agentMode&&text){ await handleAgentSend(text); return; }
     // The "Create image" pill forces it; with the pill off, natural phrasing
@@ -1228,7 +1228,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
   );
 
   return (
-    <div style={{display:'flex',height:'100dvh',overflow:'hidden',background:'var(--bg)',fontFamily:'Newsreader,Georgia,serif'}}>
+    <div style={{display:'flex',height:'100dvh',overflow:'hidden',background:'var(--bg)',fontFamily:'var(--font-sans)'}}>
       <Toasts items={toasts} onDismiss={id=>setToasts(p=>p.filter(t=>t.id!==id))}/>
       {/* Polite announcements for generation state (deltas themselves are off). */}
       <span className="sr-only" role="status" aria-live="polite">
@@ -1247,11 +1247,11 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
         transition:'transform .25s ease',
       }}>
         {/* Masthead */}
-        <div style={{padding:'16px 14px 10px',borderBottom:'3px double var(--fg)',flexShrink:0,textAlign:'center'}}>
-          <div className="masthead-name" style={{fontSize:30,lineHeight:1}}>{APP.name}</div>
-          <div className="byline" style={{marginTop:5,display:'flex',alignItems:'center',justifyContent:'center',gap:6,letterSpacing:'0.08em',whiteSpace:'nowrap',fontSize:10}}>
+        <div style={{padding:'14px 14px 12px',borderBottom:'1px solid var(--bd)',flexShrink:0}}>
+          <div className="masthead-name" style={{fontSize:19,lineHeight:1}}>{APP.name}</div>
+          <div className="byline" style={{marginTop:7,display:'flex',alignItems:'center',gap:7,whiteSpace:'nowrap',fontSize:9.5}}>
             <div className="status-dot"/>
-            <span>online · private · self-hosted</span>
+            <span>online · self hosted</span>
           </div>
         </div>
 
@@ -1280,7 +1280,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
           <div style={{position:'relative'}}>
             <svg style={{position:'absolute',left:10,top:'50%',transform:'translateY(-50%)',color:'var(--fg-4)',pointerEvents:'none'}} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input ref={convSearchRef} value={convSearch} onChange={e=>setConvSearch(e.target.value)} placeholder="Search…"
-              style={{width:'100%',background:'var(--bg-2)',border:'1px solid var(--bd)',borderRadius:0,color:'var(--fg)',fontFamily:'Newsreader,Georgia,serif',fontSize:13,padding:'7px 10px 7px 30px',outline:'none',transition:'border-color .15s'}}
+              style={{width:'100%',background:'var(--bg-2)',border:'1px solid var(--bd)',borderRadius:0,color:'var(--fg)',fontFamily:'var(--font-sans)',fontSize:13,padding:'7px 10px 7px 30px',outline:'none',transition:'border-color .15s'}}
               onFocus={e=>(e.target.style.borderColor='var(--bd-2)')} onBlur={e=>(e.target.style.borderColor='var(--bd)')}/>
           </div>
         </div>
@@ -1295,7 +1295,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
             <>
               {/* Folders */}
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 14px 2px'}}>
-                <span style={{fontSize:10,fontWeight:600,color:'var(--fg-4)',textTransform:'uppercase',letterSpacing:'0.1em',fontFamily:"'Special Elite',monospace"}}>Folders</span>
+                <span style={{fontSize:10,fontWeight:600,color:'var(--fg-4)',textTransform:'uppercase',letterSpacing:'0.1em',fontFamily:'var(--font-mono)'}}>Folders</span>
                 <button onClick={()=>setNewFolderOpen(o=>!o)} className="btn-ghost-sm" style={{padding:'6px 7px'}} title="New folder" aria-label="New folder"><Ico.FolderPlus/></button>
               </div>
               {newFolderOpen && (
@@ -1303,7 +1303,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
                   <input autoFocus value={newFolderName} onChange={e=>setNewFolderName(e.target.value)}
                     onKeyDown={e=>{if(e.key==='Enter')createFolderSubmit();if(e.key==='Escape'){setNewFolderOpen(false);setNewFolderName('');}}}
                     placeholder="Folder name, Enter to add"
-                    style={{width:'100%',background:'var(--bg-2)',border:'1px solid var(--bd-2)',borderRadius:0,color:'var(--fg)',fontFamily:'Newsreader,Georgia,serif',fontSize:12.5,padding:'6px 9px'}}/>
+                    style={{width:'100%',background:'var(--bg-2)',border:'1px solid var(--bd-2)',borderRadius:0,color:'var(--fg)',fontFamily:'var(--font-sans)',fontSize:12.5,padding:'6px 9px'}}/>
                 </div>
               )}
               {folders.map(f=>{
@@ -1319,7 +1319,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
                       </button>
                       <Ico.Folder/>
                       <span style={{flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',fontSize:13,marginLeft:2}}>{f.name}</span>
-                      <span style={{fontSize:10.5,color:'var(--fg-4)',fontFamily:'JetBrains Mono,monospace'}}>{fc.length||''}</span>
+                      <span style={{fontSize:10.5,color:'var(--fg-4)',fontFamily:'var(--font-mono)'}}>{fc.length||''}</span>
                       <button onClick={()=>{if(window.confirm(`Delete folder "${f.name}"? The chats inside move out, they are not deleted.`))deleteFolderUI(f.id);}} className="btn-ghost-sm msg-actions" style={{padding:'6px 7px',color:'var(--err)',flexShrink:0}}
                         onMouseEnter={e=>(e.currentTarget as HTMLElement).style.opacity='1'} onMouseLeave={e=>(e.currentTarget as HTMLElement).style.opacity=''} title="Delete folder" aria-label={`Delete folder ${f.name}`}><Ico.Trash/></button>
                     </div>
@@ -1332,7 +1332,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
               {/* Pinned */}
               {pinnedConvs.length>0 && (
                 <div>
-                  <div style={{padding:'12px 14px 4px',fontSize:10,fontWeight:600,color:'var(--fg-4)',textTransform:'uppercase',letterSpacing:'0.1em',fontFamily:"'Special Elite',monospace"}}>Pinned</div>
+                  <div style={{padding:'12px 14px 4px',fontSize:10,fontWeight:600,color:'var(--fg-4)',textTransform:'uppercase',letterSpacing:'0.1em',fontFamily:'var(--font-mono)'}}>Pinned</div>
                   {pinnedConvs.map(renderItem)}
                 </div>
               )}
@@ -1340,7 +1340,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
               {/* Time-grouped, unfiled */}
               {grouped?.map(g=>(
                 <div key={g.l}>
-                  <div style={{padding:'12px 14px 4px',fontSize:10,fontWeight:600,color:'var(--fg-4)',textTransform:'uppercase',letterSpacing:'0.1em',fontFamily:"'Special Elite',monospace"}}>{g.l}</div>
+                  <div style={{padding:'12px 14px 4px',fontSize:10,fontWeight:600,color:'var(--fg-4)',textTransform:'uppercase',letterSpacing:'0.1em',fontFamily:'var(--font-mono)'}}>{g.l}</div>
                   {g.i.map(renderItem)}
                 </div>
               ))}
@@ -1348,7 +1348,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
               {/* Archived */}
               {archivedConvs.length>0 && (
                 <div>
-                  <button onClick={()=>setShowArchived(s=>!s)} className="btn-ghost-sm" style={{width:'100%',justifyContent:'flex-start',gap:6,padding:'12px 14px 6px',fontSize:10,fontWeight:600,color:'var(--fg-4)',textTransform:'uppercase',letterSpacing:'0.1em',fontFamily:"'Special Elite',monospace"}}>
+                  <button onClick={()=>setShowArchived(s=>!s)} className="btn-ghost-sm" style={{width:'100%',justifyContent:'flex-start',gap:6,padding:'12px 14px 6px',fontSize:10,fontWeight:600,color:'var(--fg-4)',textTransform:'uppercase',letterSpacing:'0.1em',fontFamily:'var(--font-mono)'}}>
                     <span style={{display:'inline-flex',transform:showArchived?'rotate(0deg)':'rotate(-90deg)',transition:'transform .12s'}}><Ico.Down/></span> Archived ({archivedConvs.length})
                   </button>
                   {showArchived && archivedConvs.map(renderItem)}
@@ -1369,9 +1369,9 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
             <div style={{flex:1,minWidth:0}}>
               <p style={{fontSize:13,fontWeight:500,color:'var(--fg)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{user.name??user.email??'User'}</p>
               <div style={{display:'flex',gap:8,marginTop:2}}>
-                {user.isAdmin&&<Link href="/admin" style={{fontSize:11,color:'var(--g-text)',textDecoration:'none',fontFamily:'JetBrains Mono,monospace'}}>admin</Link>}
+                {user.isAdmin&&<Link href="/admin" style={{fontSize:11,color:'var(--g-text)',textDecoration:'none',fontFamily:'var(--font-mono)'}}>admin</Link>}
                 <Link href="/settings" style={{fontSize:11,color:'var(--fg-4)',textDecoration:'none'}}>settings</Link>
-                <button onClick={()=>setThemeOpen(true)} style={{fontSize:11,color:'var(--fg-4)',background:'none',border:'none',cursor:'pointer',padding:0,fontFamily:'Newsreader,Georgia,serif'}}>theme</button>
+                <button onClick={()=>setThemeOpen(true)} style={{fontSize:11,color:'var(--fg-4)',background:'none',border:'none',cursor:'pointer',padding:0,fontFamily:'var(--font-sans)'}}>theme</button>
               </div>
             </div>
             <button onClick={()=>signOut({callbackUrl:'/login'})} className="btn-ghost-sm" style={{padding:'7px 8px',flexShrink:0}} title="Sign out" aria-label="Sign out"><Ico.Logout/></button>
@@ -1391,9 +1391,9 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
               ? editTitle
                 ? <input value={titleVal} onChange={e=>setTitleVal(e.target.value)} onBlur={saveTitle}
                     onKeyDown={e=>{if(e.key==='Enter')saveTitle();if(e.key==='Escape')setEditTitle(false);}}
-                    style={{fontSize:14,fontWeight:500,background:'transparent',border:'none',borderBottom:'1px solid var(--bd-2)',color:'var(--fg)',width:'100%',maxWidth:360,padding:'2px 0',fontFamily:'Newsreader,Georgia,serif'}} autoFocus/>
+                    style={{fontSize:14,fontWeight:500,background:'transparent',border:'none',borderBottom:'1px solid var(--bd-2)',color:'var(--fg)',width:'100%',maxWidth:360,padding:'2px 0',fontFamily:'var(--font-sans)'}} autoFocus/>
                 : <button onClick={()=>{setEditTitle(true);setTitleVal(curConv?.title??'');}}
-                    style={{fontSize:14,fontWeight:500,color:'var(--fg)',background:'none',border:'none',cursor:'pointer',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:360,display:'block',textAlign:'left',fontFamily:'Newsreader,Georgia,serif',opacity:.9,padding:0}}
+                    style={{fontSize:14,fontWeight:500,color:'var(--fg)',background:'none',border:'none',cursor:'pointer',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:360,display:'block',textAlign:'left',fontFamily:'var(--font-sans)',opacity:.9,padding:0}}
                     onMouseEnter={e=>(e.currentTarget as HTMLElement).style.opacity='0.65'}
                     onMouseLeave={e=>(e.currentTarget as HTMLElement).style.opacity='0.9'}>
                     {curConv?.title??'New conversation'}
@@ -1475,10 +1475,10 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
                   <img src={imgPreview.src} alt="Image being generated" style={{width:'100%',display:'block',border:'1px solid var(--bd-2)',filter:'saturate(.9)'}}/>
                 )}
                 <div style={{marginTop:6,height:4,background:'var(--bg-2)',border:'1px solid var(--bd-2)',overflow:'hidden'}}>
-                  <div style={{height:'100%',width:`${imgPreview.total>0?Math.min(100,Math.round(imgPreview.step/imgPreview.total*100)):0}%`,background:'var(--g,#4ade80)',transition:'width .8s ease'}}/>
+                  <div style={{height:'100%',width:`${imgPreview.total>0?Math.min(100,Math.round(imgPreview.step/imgPreview.total*100)):0}%`,background:'var(--g)',transition:'width .8s ease'}}/>
                 </div>
-                <p style={{fontSize:11.5,color:'var(--fg-4)',margin:'5px 0 0',fontFamily:'Newsreader,Georgia,serif'}}>
-                  Step {imgPreview.step} of {imgPreview.total} — the picture sharpens as it goes
+                <p style={{fontSize:11.5,color:'var(--fg-4)',margin:'5px 0 0',fontFamily:'var(--font-sans)'}}>
+                  Step {imgPreview.step} of {imgPreview.total}. The picture sharpens as it goes
                 </p>
               </div>
             )}
@@ -1516,12 +1516,12 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
                         const on=toolIds.includes(t.name);
                         return (
                           <button key={t.name} onClick={()=>setToolIds(p=>p.includes(t.name)?p.filter(x=>x!==t.name):[...p,t.name])}
-                            style={{display:'flex',alignItems:'flex-start',gap:10,width:'100%',textAlign:'left',padding:'10px 14px',borderBottom:'1px solid var(--bd)',background:'transparent',border:'none',cursor:'pointer',fontFamily:'Newsreader,Georgia,serif'}}
+                            style={{display:'flex',alignItems:'flex-start',gap:10,width:'100%',textAlign:'left',padding:'10px 14px',borderBottom:'1px solid var(--bd)',background:'transparent',border:'none',cursor:'pointer',fontFamily:'var(--font-sans)'}}
                             onMouseEnter={e=>(e.currentTarget as HTMLElement).style.background='var(--bg-2)'}
                             onMouseLeave={e=>(e.currentTarget as HTMLElement).style.background='transparent'}>
                             <span style={{marginTop:1,width:16,height:16,borderRadius:0,border:`1.5px solid ${on?'var(--g)':'var(--bd-2)'}`,background:on?'var(--g)':'transparent',color:'var(--bg)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{on&&<Ico.Check/>}</span>
                             <span style={{flex:1,minWidth:0}}>
-                              <span style={{display:'block',fontSize:13,color:'var(--fg)',fontFamily:'JetBrains Mono,monospace'}}>{t.name}</span>
+                              <span style={{display:'block',fontSize:13,color:'var(--fg)',fontFamily:'var(--font-mono)'}}>{t.name}</span>
                               <span style={{display:'block',fontSize:11.5,color:'var(--fg-4)',marginTop:2,lineHeight:1.4}}>{t.description}</span>
                             </span>
                           </button>
@@ -1548,7 +1548,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
                       <div key={p.id} style={{display:'flex',alignItems:'center',gap:10,padding:'10px 14px',borderBottom:'1px solid var(--bd)',transition:'background .1s'}}
                         onMouseEnter={e=>(e.currentTarget as HTMLElement).style.background='var(--bg-2)'}
                         onMouseLeave={e=>(e.currentTarget as HTMLElement).style.background='transparent'}>
-                        <button onClick={()=>applyPrompt(p.body)} style={{flex:1,minWidth:0,textAlign:'left',background:'none',border:'none',cursor:'pointer',fontFamily:'Newsreader,Georgia,serif',padding:0}}>
+                        <button onClick={()=>applyPrompt(p.body)} style={{flex:1,minWidth:0,textAlign:'left',background:'none',border:'none',cursor:'pointer',fontFamily:'var(--font-sans)',padding:0}}>
                           <p style={{fontSize:13,color:'var(--fg)',margin:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.title}</p>
                           <p style={{fontSize:11,color:'var(--fg-4)',margin:'2px 0 0',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.body.slice(0,90)}</p>
                         </button>
@@ -1585,7 +1585,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
                   onPaste={e=>{if(!visionOk||agentMode)return;const imgs=Array.from(e.clipboardData.items).filter(it=>it.type.startsWith('image/')).map(it=>it.getAsFile()).filter((f):f is File=>!!f);if(imgs.length){e.preventDefault();addImages(imgs);}}}
                   rows={1} disabled={streaming}
                   placeholder={agentMode?'Tell the agent what to create…':`Message ${APP.name}…`}
-                  style={{width:'100%',background:'transparent',border:'none',outline:'none',resize:'none',color:'var(--fg)',fontFamily:'Newsreader,Georgia,serif',fontSize:15,lineHeight:1.7,minHeight:26,maxHeight:180}}
+                  style={{width:'100%',background:'transparent',border:'none',outline:'none',resize:'none',color:'var(--fg)',fontFamily:'var(--font-sans)',fontSize:15,lineHeight:1.7,minHeight:26,maxHeight:180}}
                   onInput={e=>{const el=e.currentTarget;el.style.height='auto';el.style.height=Math.min(el.scrollHeight,180)+'px';}}/>
               </div>
 
@@ -1603,7 +1603,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
                   {toolsOk&&<FeaturePill icon={<Ico.Tool/>} label={toolIds.length>0?`Tools (${toolIds.length})`:'Tools'} active={toolsOpen||toolIds.length>0} onClick={()=>setToolsOpen(o=>!o)}/>}
                   {visionOk&&(
                     agentMode
-                      ? <span title="The agent can't read images yet — turn Agent Mode off to send them" style={{display:'inline-flex',alignItems:'center',gap:5,padding:'5px 10px',borderRadius:0,fontSize:12,fontWeight:500,fontFamily:'Newsreader,Georgia,serif',border:'1px dashed var(--bd-2)',color:'var(--fg-4)',cursor:'not-allowed',whiteSpace:'nowrap'}}><Ico.Image/> Image</span>
+                      ? <span title="The agent can't read images yet; turn Agent Mode off to send them" style={{display:'inline-flex',alignItems:'center',gap:5,padding:'5px 10px',borderRadius:0,fontSize:12,fontWeight:500,fontFamily:'var(--font-sans)',border:'1px dashed var(--bd-2)',color:'var(--fg-4)',cursor:'not-allowed',whiteSpace:'nowrap'}}><Ico.Image/> Image</span>
                       : <>
                       <FeaturePill icon={<Ico.Image/>} label={images.length>0?`Image (${images.length})`:'Image'} active={images.length>0} onClick={()=>imgRef.current?.click()}/>
                       <input ref={imgRef} type="file" accept="image/*" multiple style={{display:'none'}} onChange={e=>{if(e.target.files)addImages(e.target.files);e.currentTarget.value='';}}/>
@@ -1611,7 +1611,7 @@ export default function ChatShell({ user, initialConversations }: { user: User; 
                   )}
                   {speech.supported&&(
                     <button onClick={()=>speech.listening?speech.stop():speech.start()}
-                      style={{display:'inline-flex',alignItems:'center',gap:5,padding:'5px 10px',borderRadius:0,fontSize:12,fontWeight:500,fontFamily:'Newsreader,Georgia,serif',cursor:'pointer',border:`1px solid ${speech.listening?'rgba(248,113,113,.4)':'var(--bd-2)'}`,background:speech.listening?'rgba(248,113,113,.08)':'transparent',color:speech.listening?'var(--err)':'var(--fg-3)',transition:'all .15s'}}>
+                      style={{display:'inline-flex',alignItems:'center',gap:5,padding:'5px 10px',borderRadius:0,fontSize:12,fontWeight:500,fontFamily:'var(--font-sans)',cursor:'pointer',border:`1px solid ${speech.listening?'var(--err)':'var(--bd-2)'}`,background:speech.listening?'transparent':'transparent',color:speech.listening?'var(--err)':'var(--fg-3)',transition:'all .15s'}}>
                       <Ico.Mic/>{speech.listening?'Listening…':'Voice'}
                     </button>
                   )}

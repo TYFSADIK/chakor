@@ -1,25 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-
-function stripMarkdown(text: string): string {
-  return text
-    .replace(/```[\s\S]*?```/g, ' code block ')
-    .replace(/`[^`]+`/g, '')
-    .replace(/#{1,6}\s/g, '')
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*([^*]+)\*/g, '$1')
-    .replace(/__([^_]+)__/g, '$1')
-    .replace(/_([^_]+)_/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
-    .replace(/^[-*+]\s/gm, '')
-    .replace(/^\d+\.\s/gm, '')
-    .replace(/^>\s/gm, '')
-    .replace(/\n{2,}/g, '. ')
-    .replace(/\n/g, ' ')
-    .trim();
-}
+import { speechText, speechChunks } from '@/lib/speech-text';
 
 export interface TextToSpeechState {
   speak: (text: string, msgId?: string) => void;
@@ -41,7 +23,9 @@ export function useTextToSpeech(): TextToSpeechState {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoiceState] = useState<SpeechSynthesisVoice | null>(null);
   const [rate, setRateState] = useState(1.0);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  // Held in a ref: Chrome drops events for utterances that get garbage collected.
+  const queueRef = useRef<SpeechSynthesisUtterance[]>([]);
+  const runRef = useRef(0);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.speechSynthesis) return;
@@ -67,6 +51,7 @@ export function useTextToSpeech(): TextToSpeechState {
 
   const stop = useCallback(() => {
     if (typeof window === 'undefined') return;
+    runRef.current++;
     window.speechSynthesis.cancel();
     setSpeaking(false);
     setSpeakingId(null);
@@ -77,19 +62,24 @@ export function useTextToSpeech(): TextToSpeechState {
       if (typeof window === 'undefined' || !window.speechSynthesis) return;
       window.speechSynthesis.cancel();
 
-      const clean = stripMarkdown(text);
-      if (!clean) return;
+      const chunks = speechChunks(speechText(text));
+      if (chunks.length === 0) return;
 
-      const utterance = new SpeechSynthesisUtterance(clean);
-      if (selectedVoice) utterance.voice = selectedVoice;
-      utterance.rate = rate;
-
-      utterance.onstart = () => { setSpeaking(true); setSpeakingId(msgId ?? null); };
-      utterance.onend = () => { setSpeaking(false); setSpeakingId(null); };
-      utterance.onerror = () => { setSpeaking(false); setSpeakingId(null); };
-
-      utteranceRef.current = utterance;
-      window.speechSynthesis.speak(utterance);
+      // Cancelling fires events on the old utterances; the run number lets
+      // those late events be ignored instead of clearing the new state.
+      const run = ++runRef.current;
+      const finish = () => { if (runRef.current === run) { setSpeaking(false); setSpeakingId(null); } };
+      setSpeaking(true);
+      setSpeakingId(msgId ?? null);
+      queueRef.current = chunks.map((chunk, i) => {
+        const u = new SpeechSynthesisUtterance(chunk);
+        if (selectedVoice) u.voice = selectedVoice;
+        u.rate = rate;
+        if (i === chunks.length - 1) u.onend = finish;
+        u.onerror = finish;
+        return u;
+      });
+      queueRef.current.forEach((u) => window.speechSynthesis.speak(u));
     },
     [selectedVoice, rate],
   );

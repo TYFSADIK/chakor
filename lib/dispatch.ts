@@ -17,6 +17,8 @@ export interface DispatchOptions {
   contextSize?: number;
   /** Sampling overrides (local engine only) — e.g. lower temperature for research. */
   temperature?: number;
+  /** Phrase-loop protection (local engine only). Turn off for tool calls and code APIs. */
+  antiRepeat?: boolean;
   signal?: AbortSignal;
   onStats?: (s: LlamaStats) => void;
 }
@@ -101,11 +103,12 @@ export function streamForModel(opts: DispatchOptions): AsyncGenerator<string> {
         model: llamaEndpoint(),
         messages,
         signal,
-        temperature: opts.temperature ?? 0.75,
-        top_p: 0.95,
-        top_k: 60,
+        temperature: opts.temperature ?? 0.7,
+        top_p: 0.9,
+        top_k: 20,
         min_p: 0.02,
         repeat_penalty: 1.0,
+        dry_multiplier: opts.antiRepeat === false ? 0 : 0.5,
         max_tokens: 8192,
         onStats,
       });

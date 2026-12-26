@@ -171,7 +171,7 @@ export async function POST(req: NextRequest) {
       const etaText = eta >= 90 ? `~${Math.round(eta / 60)} min` : `~${eta} s`;
 
       const bytes = await runImageJob(mode, imageModelPath(model), async () => {
-        sink.send({ delta: `_Generating image (${width}×${height}, ${steps} steps)… estimated ${etaText} on this machine. You can leave this page — it will appear here when it's done._\n\n` });
+        sink.send({ delta: `_Generating image (${width}×${height}, ${steps} steps)… estimated ${etaText} on this machine. You can leave this page; it will appear here when it's done._\n\n` });
         const jobId = await submitImgGen(
           buildImgGenRequest({ prompt, width, height, steps, seed: -1 }),
         );
@@ -195,7 +195,7 @@ export async function POST(req: NextRequest) {
         }
       }, (phase) => {
         sink.send({ delta: phase === 'preparing'
-          ? '_Preparing the image model — the chat model will be back in a moment…_\n\n'
+          ? '_Preparing the image model. The chat model will be back in a moment…_\n\n'
           : '_Restoring the chat model…_\n\n' });
       });
 

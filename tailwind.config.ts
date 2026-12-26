@@ -8,12 +8,12 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Newsreader', 'Georgia', '"Times New Roman"', 'serif'],
-        mono: ['"JetBrains Mono"', '"Fira Code"', 'ui-monospace', 'monospace'],
-        display: ['"Old Standard TT"', 'Georgia', 'serif'],
-        gothic: ['UnifrakturMaguntia', '"Old Standard TT"', 'serif'],
-        type: ['"Special Elite"', '"JetBrains Mono"', 'monospace'],
-        fell: ['"IM Fell English"', 'Georgia', 'serif'],
+        sans: ['var(--font-sans)'],
+        mono: ['var(--font-mono)'],
+        display: ['var(--font-sans)'],
+        gothic: ['var(--font-sans)'],
+        type: ['var(--font-mono)'],
+        fell: ['var(--font-sans)'],
       },
       colors: {
         bg:    { DEFAULT: 'var(--bg)', 1: 'var(--bg-1)', 2: 'var(--bg-2)', 3: 'var(--bg-3)', 4: 'var(--bg-4)' },

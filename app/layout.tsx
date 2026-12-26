@@ -10,7 +10,7 @@ const SITE_NAME = APP.name;
 const TITLE     = `${APP.name} · ${APP.tagline}`;
 const DESC      = APP.description;
 const CREATOR   = APP.creator || 'tyfsadik';
-const OG_IMAGE  = { url: '/og.png', width: 1200, height: 630, alt: `${SITE_NAME} — self-hosted AI workspace` };
+const OG_IMAGE  = { url: '/og.png', width: 1200, height: 630, alt: `${SITE_NAME}: self-hosted AI workspace` };
 
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'SoftwareApplication',
@@ -63,19 +63,18 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   width: 'device-width', initialScale: 1, maximumScale: 5,
-  themeColor: '#09090b',
+  themeColor: '#080a0b',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* Apply saved theme mode + accent before paint (no flash). */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var mode=localStorage.getItem('chakor-mode');if(mode==='dark')document.documentElement.classList.add('dark');var fs=localStorage.getItem('chakor-font-size');var fm={small:'13px',medium:'15px',large:'17px'};if(fs&&fm[fs])document.documentElement.style.setProperty('--chat-font',fm[fs]);var a=localStorage.getItem('chakor-accent');if(a){var m=/^#?([0-9a-fA-F]{6})$/.exec(a.trim());if(m){var n=parseInt(m[1],16),r=(n>>16)&255,g=(n>>8)&255,b=n&255,s=document.documentElement.style;s.setProperty('--g','#'+m[1]);s.setProperty('--g-dim','rgba('+r+','+g+','+b+',0.08)');s.setProperty('--g-bd','rgba('+r+','+g+','+b+',0.3)');var lr=Math.round(r+(255-r)*0.45),lg=Math.round(g+(255-g)*0.45),lb=Math.round(b+(255-b)*0.45);s.setProperty('--g-text','rgb('+lr+','+lg+','+lb+')');}}}catch(e){}})();`,
+            __html: `(function(){try{var mode=localStorage.getItem('chakor-mode');if(mode!=='light')document.documentElement.classList.add('dark');var fs=localStorage.getItem('chakor-font-size');var fm={small:'13px',medium:'15px',large:'17px'};if(fs&&fm[fs])document.documentElement.style.setProperty('--chat-font',fm[fs]);var a=localStorage.getItem('chakor-accent');if(a){var m=/^#?([0-9a-fA-F]{6})$/.exec(a.trim());if(m){var n=parseInt(m[1],16),r=(n>>16)&255,g=(n>>8)&255,b=n&255,s=document.documentElement.style;s.setProperty('--g','#'+m[1]);s.setProperty('--g-dim','rgba('+r+','+g+','+b+',0.08)');s.setProperty('--g-bd','rgba('+r+','+g+','+b+',0.3)');var lr=Math.round(r+(255-r)*0.45),lg=Math.round(g+(255-g)*0.45),lb=Math.round(b+(255-b)*0.45);s.setProperty('--g-text','rgb('+lr+','+lg+','+lb+')');}}}catch(e){}})();`,
           }}
         />
       </head>

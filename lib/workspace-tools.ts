@@ -13,6 +13,7 @@ import { z } from "zod";
 import { execFile } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { docxText } from "./rag";
 
 export const TOOLS = {
   write_file: z.object({
@@ -218,7 +219,12 @@ async function handleReadFile(
   if (stat.size > MAX_FILE_SIZE) {
     throw new Error("File too large to read (>10MB)");
   }
-  const content = fs.readFileSync(target, "utf-8");
+  const raw = fs.readFileSync(target);
+  // Word files are zips: return their text, not bytes the model can't use.
+  const content = /\.docx$/i.test(target) ? docxText(raw) : raw.toString("utf-8");
+  if (content.includes("\0")) {
+    throw new Error(`${args.path} is a binary file. Use execute_python with a suitable library to read it`);
+  }
   return { path: args.path, content, bytes: stat.size };
 }
 
@@ -253,8 +259,8 @@ async function handleWebSearch(
   _ctx: WorkspaceContext
 ) {
   // Dynamic import keeps this module free of startup side effects.
-  const { searxSearch } = await import("./searxng");
-  const results = await searxSearch(args.query, 10);
+  const { webSearchList } = await import("./live-search");
+  const results = await webSearchList(args.query, 10);
   return results.map((r) => ({
     title: r.title || "Untitled",
     url: r.url || "",
@@ -272,7 +278,29 @@ async function handleGenerateDocx(
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
+import re
+
 doc = Document()
+
+def add_runs(p, text):
+    for i, part in enumerate(re.split(r"\\*\\*(.+?)\\*\\*", text)):
+        if part:
+            p.add_run(part).bold = bool(i % 2)
+
+def add_body(text):
+    for line in text.split("\\n"):
+        line = line.strip()
+        if not line:
+            continue
+        bullet = re.match(r"[-*\u2022]\\s+(.*)", line)
+        number = re.match(r"\\d+[.)]\\s+(.*)", line)
+        if bullet:
+            add_runs(doc.add_paragraph(style="List Bullet"), bullet.group(1))
+        elif number:
+            add_runs(doc.add_paragraph(style="List Number"), number.group(1))
+        else:
+            add_runs(doc.add_paragraph(), line)
+
 title = doc.add_heading(${JSON.stringify(args.title)}, 0)
 title.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
@@ -280,7 +308,7 @@ ${args.sections
   .map(
     (s) => `
 doc.add_heading(${JSON.stringify(s.heading)}, level=1)
-doc.add_paragraph(${JSON.stringify(s.body ?? s.content ?? "")})
+add_body(${JSON.stringify(s.body ?? s.content ?? "")})
 `
   )
   .join("\n")}
@@ -311,6 +339,7 @@ blank_layout = prs.slide_layouts[6]  # blank
 slide = prs.slides.add_slide(blank_layout)
 title_box = slide.shapes.add_textbox(Inches(0.5), Inches(2.5), Inches(12.3), Inches(1.5))
 tf = title_box.text_frame
+tf.word_wrap = True
 tf.text = ${JSON.stringify(args.title)}
 p = tf.paragraphs[0]
 p.font.size = Pt(44)
@@ -322,6 +351,7 @@ ${args.slides
 slide = prs.slides.add_slide(blank_layout)
 title_box = slide.shapes.add_textbox(Inches(0.5), Inches(0.4), Inches(12.3), Inches(1.0))
 tf = title_box.text_frame
+tf.word_wrap = True
 tf.text = ${JSON.stringify(s.title)}
 p = tf.paragraphs[0]
 p.font.size = Pt(32)

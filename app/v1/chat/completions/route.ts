@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
 
   let deltas: AsyncGenerator<string>;
   try {
-    deltas = streamForModel({ modelId, messages, system, signal: req.signal });
+    deltas = streamForModel({ modelId, messages, system, antiRepeat: false, signal: req.signal });
   } catch (e) {
     // Do not pass raw error messages to API clients — they can contain
     // internal endpoints or paths. Detail stays in the server log.

@@ -60,7 +60,7 @@ export function sanitizeMermaid(code: string): string {
 }
 
 /**
- * Theme from the app's own CSS variables (the "edition" tokens in
+ * Theme from the app's own CSS variables (the theme tokens in
  * globals.css), so diagrams sit on the page like they belong to it. Falls
  * back to mermaid's built-in 'dark' when the variables aren't readable.
  */
@@ -73,25 +73,26 @@ function themeConfig(): { theme: 'base'; themeVariables: Record<string, string> 
     if (!bg || !fg) return { theme: 'dark' };
     const panel = v('--bg-2') || bg;
     const accent = v('--g') || fg;
+    const line = v('--fg-3') || fg;
     return {
       theme: 'base',
       themeVariables: {
         background: bg,
         primaryColor: panel,
         primaryTextColor: fg,
-        primaryBorderColor: fg,
+        primaryBorderColor: line,
         secondaryColor: bg,
         tertiaryColor: panel,
-        lineColor: fg,
+        lineColor: line,
         textColor: fg,
         mainBkg: panel,
-        nodeBorder: fg,
+        nodeBorder: line,
         clusterBkg: bg,
         edgeLabelBackground: bg,
         actorBkg: panel,
-        actorBorder: fg,
+        actorBorder: line,
         actorTextColor: fg,
-        signalColor: fg,
+        signalColor: line,
         signalTextColor: fg,
         labelBoxBkgColor: panel,
         labelTextColor: fg,
